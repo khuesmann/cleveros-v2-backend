@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'central_api_key' => env('CENTRAL_API_KEY'),
+
 ];

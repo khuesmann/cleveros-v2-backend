@@ -7,9 +7,14 @@ use Illuminate\Http\Request;
 
 class CheckRole
 {
-    public function handle(Request $request, Closure $next, string $role): mixed
+    public function handle(Request $request, Closure $next, string ...$roles): mixed
     {
-        // Task 16 will implement role checking logic here.
+        $user = $request->user();
+
+        if (!$user || !$user->hasRoleIn($roles)) {
+            abort(403, 'Insufficient permissions.');
+        }
+
         return $next($request);
     }
 }

@@ -9,7 +9,12 @@ class CheckCentralKey
 {
     public function handle(Request $request, Closure $next): mixed
     {
-        // Task 16 will implement central API key checking logic here.
+        $key = config('app.central_api_key');
+
+        if (!$key || $request->header('X-Central-Key') !== $key) {
+            abort(401, 'Invalid central API key.');
+        }
+
         return $next($request);
     }
 }
