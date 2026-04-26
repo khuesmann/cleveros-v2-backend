@@ -20,7 +20,7 @@ class TenantIdentificationTest extends TestCase
 
     public function test_tenant_resolved_from_x_tenant_header(): void
     {
-        $tenant = Tenant::create(['id' => 'acme']);
+        $tenant = Tenant::create(['id' => 'acme', 'name' => 'Acme Corp']);
         $tenant->domains()->create(['domain' => 'acme.localhost']);
 
         $response = $this->withHeader('X-Tenant', 'acme')
