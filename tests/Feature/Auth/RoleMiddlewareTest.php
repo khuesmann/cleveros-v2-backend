@@ -28,7 +28,7 @@ class RoleMiddlewareTest extends TestCase
     public function test_manager_can_access_manager_route(): void
     {
         $this->tenant->run(function () {
-            $role = Role::create(['code' => 'manager', 'name' => 'Manager']);
+            $role = Role::firstOrCreate(['code' => 'manager'], ['name' => 'Manager']);
             $user = User::factory()->create();
             $user->roles()->attach($role);
             $token = $user->createToken('test')->plainTextToken;
@@ -44,7 +44,7 @@ class RoleMiddlewareTest extends TestCase
     public function test_worker_cannot_access_manager_route(): void
     {
         $this->tenant->run(function () {
-            $role = Role::create(['code' => 'worker', 'name' => 'Worker']);
+            $role = Role::firstOrCreate(['code' => 'worker'], ['name' => 'Worker']);
             $user = User::factory()->create();
             $user->roles()->attach($role);
             $token = $user->createToken('test')->plainTextToken;
