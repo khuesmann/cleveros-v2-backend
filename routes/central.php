@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Central\TenantController;
 use Illuminate\Support\Facades\Route;
 
-// Central domain routes go here.
+Route::middleware('central')->prefix('central')->group(function () {
+    Route::get('tenants', [TenantController::class, 'index']);
+    Route::post('tenants', [TenantController::class, 'store']);
+    Route::delete('tenants/{tenant}', [TenantController::class, 'destroy']);
+});
