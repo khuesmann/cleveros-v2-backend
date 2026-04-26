@@ -10,6 +10,14 @@ class TenantIdentificationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Remove any leftover tenant SQLite database files from previous runs.
+        collect(glob(database_path('tenant*')))->each(fn ($path) => @unlink($path));
+    }
+
     public function test_tenant_resolved_from_x_tenant_header(): void
     {
         $tenant = Tenant::create(['id' => 'acme']);

@@ -1,46 +1,44 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
-use App\Models\Central\Tenant;
 use App\Models\Central\Domain;
+use App\Models\Central\Tenant;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Stancl\JobPipeline\JobPipeline;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
 
 class TenancyServiceProvider extends ServiceProvider
 {
-    public array $events = [
-        Events\TenantCreated::class => [
-            Jobs\CreateDatabase::class,
-            Jobs\MigrateDatabase::class,
-            Jobs\SeedDatabase::class,
-        ],
-        Events\TenantDeleted::class => [
-            Jobs\DeleteDatabase::class,
-        ],
-    ];
-
     public function register(): void {}
 
     public function boot(): void
     {
-        $this->bootEvents();
-        $this->mapRelations();
-    }
+        Event::listen(Events\TenantCreated::class,
+            JobPipeline::make([
+                Jobs\CreateDatabase::class,
+                Jobs\MigrateDatabase::class,
+                Jobs\SeedDatabase::class,
+            ])->send(fn (Events\TenantCreated $e) => $e->tenant)->shouldBeQueued(false)->toListener()
+        );
 
-    protected function bootEvents(): void
-    {
-        foreach ($this->events as $event => $listeners) {
-            foreach ($listeners as $listener) {
-                Event::listen($event, $listener);
-            }
-        }
+        Event::listen(Events\TenantDeleted::class,
+            JobPipeline::make([
+                Jobs\DeleteDatabase::class,
+            ])->send(fn (Events\TenantDeleted $e) => $e->tenant)->shouldBeQueued(false)->toListener()
+        );
+
+        $this->mapRelations();
     }
 
     protected function mapRelations(): void
     {
+        // HasDomains already defines domains() on the Tenant model;
+        // this registration is kept for explicitness.
         Tenant::resolveRelationUsing('domains', function ($tenantModel) {
             return $tenantModel->hasMany(Domain::class, 'tenant_id');
         });
