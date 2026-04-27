@@ -11,6 +11,7 @@ use App\Models\GoodsInStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class GoodsInController extends Controller
 {
@@ -45,33 +46,37 @@ class GoodsInController extends Controller
 
         $openStatus = GoodsInStatus::where('code', 'open')->firstOrFail();
 
-        $goodsIn = GoodsIn::create([
-            'supplier_id'           => $validated['supplier_id'],
-            'status_id'             => $openStatus->id,
-            'planned_delivery_date' => $validated['planned_delivery_date'] ?? null,
-            'delivery_date'         => $validated['delivery_date'] ?? null,
-            'delivery_slip'         => $validated['delivery_slip'] ?? null,
-            'comment'               => $validated['comment'] ?? null,
-        ]);
-
-        foreach ($validated['articles'] ?? [] as $item) {
-            GoodsInArticle::create([
-                'goods_in_id'            => $goodsIn->id,
-                'article_id'             => $item['article_id'],
-                'lot_number'             => $item['lot_number'] ?? null,
-                'mhd'                    => $item['mhd'] ?? null,
-                'delivered_quantity'     => $item['delivered_quantity'],
-                'amount_of_units'        => $item['amount_of_units'],
-                'units_per_storage_area' => $item['units_per_storage_area'],
+        $goodsIn = DB::transaction(function () use ($validated, $openStatus, $request) {
+            $goodsIn = GoodsIn::create([
+                'supplier_id'           => $validated['supplier_id'],
+                'status_id'             => $openStatus->id,
+                'planned_delivery_date' => $validated['planned_delivery_date'] ?? null,
+                'delivery_date'         => $validated['delivery_date'] ?? null,
+                'delivery_slip'         => $validated['delivery_slip'] ?? null,
+                'comment'               => $validated['comment'] ?? null,
             ]);
-        }
 
-        GoodsInLog::create([
-            'goods_in_id' => $goodsIn->id,
-            'user_id'     => $request->user()->id,
-            'action'      => 'created',
-            'description' => 'Goods in created',
-        ]);
+            foreach ($validated['articles'] ?? [] as $item) {
+                GoodsInArticle::create([
+                    'goods_in_id'            => $goodsIn->id,
+                    'article_id'             => $item['article_id'],
+                    'lot_number'             => $item['lot_number'] ?? null,
+                    'mhd'                    => $item['mhd'] ?? null,
+                    'delivered_quantity'     => $item['delivered_quantity'],
+                    'amount_of_units'        => $item['amount_of_units'],
+                    'units_per_storage_area' => $item['units_per_storage_area'],
+                ]);
+            }
+
+            GoodsInLog::create([
+                'goods_in_id' => $goodsIn->id,
+                'user_id'     => $request->user()->id,
+                'action'      => 'created',
+                'description' => 'Goods in created',
+            ]);
+
+            return $goodsIn;
+        });
 
         return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))], 201);
     }
