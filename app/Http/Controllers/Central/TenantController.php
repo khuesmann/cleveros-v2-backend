@@ -29,18 +29,14 @@ class TenantController extends Controller
         $tenant = Tenant::create([
             'id'   => $validated['id'],
             'name' => $validated['name'],
-        ]);
-
-        $tenant->domains()->create([
-            'domain' => $validated['subdomain'] . '.' . config('app.domain', 'localhost'),
-        ]);
-
-        // Store admin credentials to seed into the tenant DB
-        $tenant->update([
             'data' => [
                 'admin_email'    => $validated['admin_email'],
                 'admin_password' => $validated['admin_password'],
             ],
+        ]);
+
+        $tenant->domains()->create([
+            'domain' => $validated['subdomain'] . '.' . config('app.domain', 'localhost'),
         ]);
 
         return response()->json(['data' => $tenant->fresh('domains')], 201);
