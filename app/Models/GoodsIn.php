@@ -10,7 +10,7 @@ class GoodsIn extends Model
 {
     protected $fillable = [
         'supplier_id', 'status_id', 'delivery_date',
-        'planned_delivery_date', 'delivery_slip', 'comment',
+        'planned_delivery_date', 'delivery_slip', 'comment', 'order_id',
     ];
 
     protected $casts = [
