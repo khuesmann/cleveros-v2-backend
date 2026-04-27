@@ -2,6 +2,9 @@
 
 namespace App\Http\Resources\Settings;
 
+use App\Http\Resources\Settings\CustomerAddressResource;
+use App\Http\Resources\Settings\HtSenderNameResource;
+use App\Http\Resources\Settings\LegalFormResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class CustomerResource extends JsonResource

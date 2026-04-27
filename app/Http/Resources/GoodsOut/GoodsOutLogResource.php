@@ -12,7 +12,7 @@ class GoodsOutLogResource extends JsonResource
             'id'          => $this->id,
             'action'      => $this->action,
             'description' => $this->description,
-            'created_at'  => $this->created_at->toDateTimeString(),
+            'created_at'  => $this->created_at?->toDateTimeString(),
         ];
     }
 }

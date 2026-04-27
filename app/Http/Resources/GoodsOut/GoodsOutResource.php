@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\GoodsOut;
 
+use App\Http\Resources\GoodsOut\GoodsOutLogResource;
+use App\Http\Resources\GoodsOut\GoodsOutStatusResource;
 use App\Http\Resources\Settings\CustomerAddressResource;
 use App\Http\Resources\Settings\ForwarderResource;
 use App\Http\Resources\Settings\HtSenderNameResource;
