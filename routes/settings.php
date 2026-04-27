@@ -7,6 +7,7 @@ use App\Http\Controllers\Settings\EmployeeController;
 use App\Http\Controllers\Settings\EmployeePositionController;
 use App\Http\Controllers\Settings\ForwarderController;
 use App\Http\Controllers\Settings\PalletTypeController;
+use App\Http\Controllers\Settings\SupplierController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\WarehouseController;
 use App\Http\Controllers\Settings\WorkStepController;
@@ -24,6 +25,8 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('work-steps', WorkStepController::class);
     Route::apiResource('forwarders', ForwarderController::class);
     Route::apiResource('pallet-types', PalletTypeController::class);
+    Route::get('legal-forms', [SupplierController::class, 'legalForms']);
+    Route::apiResource('suppliers', SupplierController::class);
     Route::get('warehouses', [WarehouseController::class, 'index']);
     Route::post('warehouses/update', [WarehouseController::class, 'update']);
 });
