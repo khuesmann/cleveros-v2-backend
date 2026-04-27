@@ -146,4 +146,62 @@ class WarehouseTest extends TestCase
 
         $this->tenant->run(fn () => $this->assertEquals(0, Warehouse::count()));
     }
+
+    public function test_can_read_warehouse_list(): void
+    {
+        $this->tenant->run(function () {
+            Warehouse::create([
+                'slug'        => 'wh-a',
+                'name'        => 'Main Store',
+                'sort_number' => 1,
+                'is_external' => false,
+                'location'    => '12 Industrial Rd, Berlin',
+            ]);
+        });
+
+        $response = $this->asManager()->getJson('/api/settings/warehouses');
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.0.name', 'Main Store')
+            ->assertJsonPath('data.0.location', '12 Industrial Rd, Berlin');
+    }
+
+    public function test_can_create_warehouse_with_location_and_slot_code(): void
+    {
+        $response = $this->asManager()->postJson('/api/settings/warehouses/update', [
+            'warehouses' => [
+                [
+                    'id'          => null,
+                    'slug'        => 'wh-b',
+                    'name'        => 'Cold Store',
+                    'sort_number' => 1,
+                    'is_external' => false,
+                    'location'    => 'Unit 5, Fridge Lane',
+                    'rows'        => [
+                        [
+                            'id'          => null,
+                            'name'        => 'Row A',
+                            'sort_number' => 1,
+                            'columns'     => [
+                                [
+                                    'id'          => null,
+                                    'name'        => 'Col 1',
+                                    'sort_number' => 1,
+                                    'slots'       => [
+                                        ['id' => null, 'name' => 'Slot 1', 'code' => 'A1-01'],
+                                        ['id' => null, 'name' => 'Slot 2', 'code' => 'A1-02'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.0.location', 'Unit 5, Fridge Lane')
+            ->assertJsonPath('data.0.rows.0.columns.0.slots.0.code', 'A1-01')
+            ->assertJsonPath('data.0.rows.0.columns.0.slots.1.code', 'A1-02');
+    }
 }

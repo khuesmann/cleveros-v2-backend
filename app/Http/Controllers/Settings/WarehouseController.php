@@ -13,26 +13,39 @@ use Illuminate\Http\Request;
 
 class WarehouseController extends Controller
 {
+    public function index(): JsonResponse
+    {
+        $warehouses = Warehouse::with('rows.columns.slots')
+            ->orderBy('sort_number')
+            ->get();
+
+        return response()->json([
+            'data' => WarehouseResource::collection($warehouses),
+        ]);
+    }
+
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'warehouses'                                 => 'present|array',
-            'warehouses.*.id'                            => 'nullable|integer',
-            'warehouses.*.slug'                          => 'required|string|max:255',
-            'warehouses.*.name'                          => 'required|string|max:255',
-            'warehouses.*.sort_number'                   => 'required|integer',
-            'warehouses.*.is_external'                   => 'required|boolean',
-            'warehouses.*.rows'                          => 'array',
-            'warehouses.*.rows.*.id'                     => 'nullable|integer',
-            'warehouses.*.rows.*.name'                   => 'required|string|max:255',
-            'warehouses.*.rows.*.sort_number'            => 'required|integer',
-            'warehouses.*.rows.*.columns'                => 'array',
-            'warehouses.*.rows.*.columns.*.id'           => 'nullable|integer',
-            'warehouses.*.rows.*.columns.*.name'         => 'required|string|max:255',
-            'warehouses.*.rows.*.columns.*.sort_number'  => 'required|integer',
-            'warehouses.*.rows.*.columns.*.slots'        => 'array',
-            'warehouses.*.rows.*.columns.*.slots.*.id'   => 'nullable|integer',
-            'warehouses.*.rows.*.columns.*.slots.*.name' => 'required|string|max:255',
+            'warehouses'                                          => 'present|array',
+            'warehouses.*.id'                                     => 'nullable|integer',
+            'warehouses.*.slug'                                   => 'required|string|max:255',
+            'warehouses.*.name'                                   => 'required|string|max:255',
+            'warehouses.*.sort_number'                            => 'required|integer',
+            'warehouses.*.is_external'                            => 'required|boolean',
+            'warehouses.*.location'                               => 'nullable|string|max:500',
+            'warehouses.*.rows'                                   => 'array',
+            'warehouses.*.rows.*.id'                              => 'nullable|integer',
+            'warehouses.*.rows.*.name'                            => 'required|string|max:255',
+            'warehouses.*.rows.*.sort_number'                     => 'required|integer',
+            'warehouses.*.rows.*.columns'                         => 'array',
+            'warehouses.*.rows.*.columns.*.id'                    => 'nullable|integer',
+            'warehouses.*.rows.*.columns.*.name'                  => 'required|string|max:255',
+            'warehouses.*.rows.*.columns.*.sort_number'           => 'required|integer',
+            'warehouses.*.rows.*.columns.*.slots'                 => 'array',
+            'warehouses.*.rows.*.columns.*.slots.*.id'            => 'nullable|integer',
+            'warehouses.*.rows.*.columns.*.slots.*.name'          => 'required|string|max:255',
+            'warehouses.*.rows.*.columns.*.slots.*.code'          => 'nullable|string|max:50',
         ]);
 
         $keptWarehouseIds = collect($validated['warehouses'])->pluck('id')->filter()->values()->all();
@@ -48,6 +61,7 @@ class WarehouseController extends Controller
                 'name'        => $wData['name'],
                 'sort_number' => $wData['sort_number'],
                 'is_external' => $wData['is_external'],
+                'location'    => $wData['location'] ?? null,
             ])->save();
 
             $keptRowIds = collect($wData['rows'] ?? [])->pluck('id')->filter()->values()->all();
@@ -89,6 +103,7 @@ class WarehouseController extends Controller
                         $slot->fill([
                             'warehouse_column_id' => $col->id,
                             'name'                => $sData['name'],
+                            'code'                => $sData['code'] ?? null,
                         ])->save();
                     }
                 }
