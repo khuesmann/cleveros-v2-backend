@@ -1,0 +1,125 @@
+<?php
+
+namespace App\Http\Controllers\GoodsIn;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\GoodsIn\GoodsInResource;
+use App\Models\GoodsIn;
+use App\Models\GoodsInArticle;
+use App\Models\GoodsInLog;
+use App\Models\GoodsInStatus;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class GoodsInController extends Controller
+{
+    private function loadedGoodsIn(GoodsIn $goodsIn): GoodsIn
+    {
+        return $goodsIn->load(['supplier', 'status', 'articles.article', 'logs']);
+    }
+
+    public function index(): AnonymousResourceCollection
+    {
+        return GoodsInResource::collection(
+            GoodsIn::with(['supplier', 'status'])->latest()->paginate(25)
+        );
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'supplier_id'                       => 'required|integer|exists:suppliers,id',
+            'planned_delivery_date'             => 'nullable|date',
+            'delivery_date'                     => 'nullable|date',
+            'delivery_slip'                     => 'nullable|string|max:255',
+            'comment'                           => 'nullable|string',
+            'articles'                          => 'array',
+            'articles.*.article_id'             => 'required|integer|exists:articles,id',
+            'articles.*.lot_number'             => 'nullable|string|max:100',
+            'articles.*.mhd'                    => 'nullable|date',
+            'articles.*.delivered_quantity'     => 'required|numeric|min:0',
+            'articles.*.amount_of_units'        => 'required|integer|min:0',
+            'articles.*.units_per_storage_area' => 'required|integer|min:1',
+        ]);
+
+        $openStatus = GoodsInStatus::where('code', 'open')->firstOrFail();
+
+        $goodsIn = GoodsIn::create([
+            'supplier_id'           => $validated['supplier_id'],
+            'status_id'             => $openStatus->id,
+            'planned_delivery_date' => $validated['planned_delivery_date'] ?? null,
+            'delivery_date'         => $validated['delivery_date'] ?? null,
+            'delivery_slip'         => $validated['delivery_slip'] ?? null,
+            'comment'               => $validated['comment'] ?? null,
+        ]);
+
+        foreach ($validated['articles'] ?? [] as $item) {
+            GoodsInArticle::create([
+                'goods_in_id'            => $goodsIn->id,
+                'article_id'             => $item['article_id'],
+                'lot_number'             => $item['lot_number'] ?? null,
+                'mhd'                    => $item['mhd'] ?? null,
+                'delivered_quantity'     => $item['delivered_quantity'],
+                'amount_of_units'        => $item['amount_of_units'],
+                'units_per_storage_area' => $item['units_per_storage_area'],
+            ]);
+        }
+
+        GoodsInLog::create([
+            'goods_in_id' => $goodsIn->id,
+            'user_id'     => $request->user()->id,
+            'action'      => 'created',
+            'description' => 'Goods in created',
+        ]);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))], 201);
+    }
+
+    public function show(GoodsIn $goodsIn): JsonResponse
+    {
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+
+    public function update(Request $request, GoodsIn $goodsIn): JsonResponse
+    {
+        $validated = $request->validate([
+            'planned_delivery_date' => 'nullable|date',
+            'delivery_date'         => 'nullable|date',
+            'delivery_slip'         => 'nullable|string|max:255',
+            'comment'               => 'nullable|string',
+        ]);
+
+        $goodsIn->update($validated);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+
+    public function destroy(GoodsIn $goodsIn): JsonResponse
+    {
+        $goodsIn->delete();
+        return response()->json(null, 204);
+    }
+
+    public function advance(Request $request, GoodsIn $goodsIn): JsonResponse
+    {
+        $transitions = ['open' => 'warehoused', 'warehoused' => 'completed'];
+        $currentCode = $goodsIn->status->code;
+
+        if (!isset($transitions[$currentCode])) {
+            return response()->json(['message' => 'No further status transition available.'], 422);
+        }
+
+        $nextStatus = GoodsInStatus::where('code', $transitions[$currentCode])->firstOrFail();
+        $goodsIn->update(['status_id' => $nextStatus->id]);
+
+        GoodsInLog::create([
+            'goods_in_id' => $goodsIn->id,
+            'user_id'     => $request->user()->id,
+            'action'      => 'status_changed',
+            'description' => "Status changed to {$nextStatus->name}",
+        ]);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+}
