@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Http\Controllers\Settings;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\Settings\EmployeeResource;
+use App\Models\Employee;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+
+class EmployeeController extends Controller
+{
+    public function index(): AnonymousResourceCollection
+    {
+        return EmployeeResource::collection(
+            Employee::with('position')->paginate(25)
+        );
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name'                => 'required|string|max:255',
+            'employee_position_id'=> 'required|integer|exists:employee_positions,id',
+            'user_id'             => 'nullable|integer|exists:users,id',
+        ]);
+
+        $employee = Employee::create([
+            'name'             => $validated['name'],
+            'shift_position_id'=> $validated['employee_position_id'],
+            'user_id'          => $validated['user_id'] ?? null,
+        ]);
+
+        return response()->json(['data' => new EmployeeResource($employee->load('position'))], 201);
+    }
+
+    public function show(Employee $employee): JsonResponse
+    {
+        return response()->json(['data' => new EmployeeResource($employee->load('position'))]);
+    }
+
+    public function update(Request $request, Employee $employee): JsonResponse
+    {
+        $validated = $request->validate([
+            'name'                => 'required|string|max:255',
+            'employee_position_id'=> 'required|integer|exists:employee_positions,id',
+            'user_id'             => 'nullable|integer|exists:users,id',
+        ]);
+
+        $employee->update([
+            'name'             => $validated['name'],
+            'shift_position_id'=> $validated['employee_position_id'],
+            'user_id'          => $validated['user_id'] ?? null,
+        ]);
+
+        return response()->json(['data' => new EmployeeResource($employee->load('position'))]);
+    }
+
+    public function destroy(Employee $employee): JsonResponse
+    {
+        $employee->delete();
+        return response()->json(null, 204);
+    }
+}
