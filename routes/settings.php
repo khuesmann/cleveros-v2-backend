@@ -5,6 +5,8 @@ use App\Http\Controllers\Settings\ArticleSubTypeController;
 use App\Http\Controllers\Settings\ArticleTypeController;
 use App\Http\Controllers\Settings\EmployeeController;
 use App\Http\Controllers\Settings\EmployeePositionController;
+use App\Http\Controllers\Settings\ForwarderController;
+use App\Http\Controllers\Settings\PalletTypeController;
 use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\WorkStepController;
 use App\Http\Controllers\Settings\WorkStepTypeController;
@@ -19,4 +21,6 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('article-sub-types', ArticleSubTypeController::class);
     Route::apiResource('work-step-types', WorkStepTypeController::class);
     Route::apiResource('work-steps', WorkStepController::class);
+    Route::apiResource('forwarders', ForwarderController::class);
+    Route::apiResource('pallet-types', PalletTypeController::class);
 });
