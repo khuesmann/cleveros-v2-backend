@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class WarehouseSlot extends Model
 {
-    protected $fillable = ['warehouse_column_id', 'name'];
+    protected $fillable = ['warehouse_column_id', 'name', 'code'];
 
     public function column(): BelongsTo
     {

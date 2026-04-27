@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Warehouse extends Model
 {
-    protected $fillable = ['slug', 'name', 'sort_number', 'is_external'];
+    protected $fillable = ['slug', 'name', 'sort_number', 'is_external', 'location'];
 
     protected $casts = ['is_external' => 'boolean'];
 

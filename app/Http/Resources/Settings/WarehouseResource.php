@@ -14,6 +14,7 @@ class WarehouseResource extends JsonResource
             'name'        => $this->name,
             'sort_number' => $this->sort_number,
             'is_external' => $this->is_external,
+            'location'    => $this->location,
             'rows'        => WarehouseRowResource::collection($this->whenLoaded('rows')),
         ];
     }
