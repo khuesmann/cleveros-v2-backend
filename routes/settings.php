@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Settings\ArticleBaseTypeController;
+use App\Http\Controllers\Settings\ArticleSubTypeController;
+use App\Http\Controllers\Settings\ArticleTypeController;
 use App\Http\Controllers\Settings\EmployeeController;
 use App\Http\Controllers\Settings\EmployeePositionController;
 use App\Http\Controllers\Settings\UserController;
@@ -9,4 +12,7 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('users', UserController::class);
     Route::apiResource('employee-positions', EmployeePositionController::class);
     Route::apiResource('employees', EmployeeController::class);
+    Route::apiResource('article-base-types', ArticleBaseTypeController::class);
+    Route::apiResource('article-types', ArticleTypeController::class);
+    Route::apiResource('article-sub-types', ArticleSubTypeController::class);
 });
