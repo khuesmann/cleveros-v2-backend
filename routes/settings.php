@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Settings\ArticleBaseTypeController;
+use App\Http\Controllers\Settings\ArticleController;
 use App\Http\Controllers\Settings\ArticleNameController;
 use App\Http\Controllers\Settings\ArticlePackagingNameController;
 use App\Http\Controllers\Settings\ArticleSubTypeController;
@@ -25,6 +26,7 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('article-sub-types', ArticleSubTypeController::class);
     Route::apiResource('article-names', ArticleNameController::class);
     Route::apiResource('article-packaging-names', ArticlePackagingNameController::class);
+    Route::apiResource('articles', ArticleController::class);
     Route::apiResource('work-step-types', WorkStepTypeController::class);
     Route::apiResource('work-steps', WorkStepController::class);
     Route::apiResource('forwarders', ForwarderController::class);
