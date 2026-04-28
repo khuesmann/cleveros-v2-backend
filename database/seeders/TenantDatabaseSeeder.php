@@ -79,7 +79,7 @@ class TenantDatabaseSeeder extends Seeder
 
         $admin = User::firstOrCreate(
             ['email' => $email],
-            ['name' => 'Admin', 'password' => Hash::make($password), 'is_active' => true]
+            ['name' => 'Admin', 'password' => $password, 'is_active' => true]
         );
 
         $adminRole = Role::where('code', 'admin')->first();
