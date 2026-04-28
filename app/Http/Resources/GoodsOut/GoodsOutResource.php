@@ -3,6 +3,7 @@
 namespace App\Http\Resources\GoodsOut;
 
 use App\Http\Resources\GoodsOut\GoodsOutLogResource;
+use App\Http\Resources\GoodsOut\GoodsOutProductResource;
 use App\Http\Resources\GoodsOut\GoodsOutStatusResource;
 use App\Http\Resources\Settings\CustomerAddressResource;
 use App\Http\Resources\Settings\ForwarderResource;
@@ -28,6 +29,7 @@ class GoodsOutResource extends JsonResource
             'status'                => GoodsOutStatusResource::make($this->whenLoaded('status')),
             'ht_sender_name'        => HtSenderNameResource::make($this->whenLoaded('htSenderName')),
             'logs'                  => GoodsOutLogResource::collection($this->whenLoaded('logs')),
+            'products'              => GoodsOutProductResource::collection($this->whenLoaded('products')),
         ];
     }
 }

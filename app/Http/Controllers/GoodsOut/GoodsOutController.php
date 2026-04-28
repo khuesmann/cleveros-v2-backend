@@ -16,7 +16,7 @@ class GoodsOutController extends Controller
 {
     private function loadedGoodsOut(GoodsOut $goodsOut): GoodsOut
     {
-        return $goodsOut->load(['customerAddress', 'forwarder', 'status', 'htSenderName', 'logs']);
+        return $goodsOut->load(['customerAddress', 'forwarder', 'status', 'htSenderName', 'logs', 'products.saleable', 'products.palletType']);
     }
 
     public function index(): AnonymousResourceCollection
