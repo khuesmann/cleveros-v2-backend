@@ -7,5 +7,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class ShiftItemBrineResource extends JsonResource
 {
-    public function toArray(Request $request): array { return ['id' => $this->id]; }
+    public function toArray(Request $request): array
+    {
+        return [
+            'id'              => $this->id,
+            'shift_item_id'   => $this->shift_item_id,
+            'article_name_id' => $this->article_name_id,
+            'supplier_id'     => $this->supplier_id,
+            'amount'          => (float) $this->amount,
+        ];
+    }
 }

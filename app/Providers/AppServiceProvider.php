@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\ResponseFactory;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +12,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Override response factory so response()->json() preserves zero-fraction floats
+        $this->app->singleton(
+            \Illuminate\Contracts\Routing\ResponseFactory::class,
+            function ($app) {
+                return new ResponseFactory(
+                    $app[\Illuminate\Contracts\View\Factory::class],
+                    $app[\Illuminate\Routing\Redirector::class]
+                );
+            }
+        );
     }
 
     /**
