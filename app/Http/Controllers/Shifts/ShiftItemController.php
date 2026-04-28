@@ -10,6 +10,7 @@ use App\Models\ShiftState;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class ShiftItemController extends Controller
 {
@@ -65,6 +66,7 @@ class ShiftItemController extends Controller
             'waste_fruits'          => 'nullable|numeric|min:0',
             'gas'                   => 'nullable|numeric|min:0',
             'start_time'            => 'nullable|date_format:H:i',
+            'shift_state_id'        => 'prohibited',
         ]);
 
         $shiftItem->update($validated);
@@ -92,26 +94,29 @@ class ShiftItemController extends Controller
             return response()->json(['message' => 'No further transition available.'], 422);
         }
 
-        $nextCode  = $transitions[$currentCode];
-        $nextState = ShiftState::where('code', $nextCode)->firstOrFail();
-        $shiftItem->update(['shift_state_id' => $nextState->id]);
+        $nextCode = $transitions[$currentCode];
 
-        $order = Order::find($shiftItem->order_id);
+        DB::transaction(function () use ($shiftItem, $nextCode, $transitions) {
+            $nextState = ShiftState::where('code', $nextCode)->firstOrFail();
+            $shiftItem->update(['shift_state_id' => $nextState->id]);
 
-        if ($nextCode === 'production' && $order->current_order_state < 2) {
-            $order->update(['current_order_state' => 2]);
-        }
+            $order = Order::findOrFail($shiftItem->order_id);
 
-        if ($nextCode === 'completed') {
-            $allDone = !ShiftItem::where('order_id', $order->id)
-                ->where('id', '!=', $shiftItem->id)
-                ->whereHas('shiftState', fn ($q) => $q->where('code', '!=', 'completed'))
-                ->exists();
-            if ($allDone) {
-                $order->update(['current_order_state' => 3]);
+            if ($nextCode === 'production' && $order->current_order_state < 2) {
+                $order->update(['current_order_state' => 2]);
             }
-        }
 
+            if ($nextCode === 'completed') {
+                $allDone = !ShiftItem::where('order_id', $order->id)
+                    ->whereHas('shiftState', fn ($q) => $q->where('code', '!=', 'completed'))
+                    ->exists();
+                if ($allDone) {
+                    $order->update(['current_order_state' => 3]);
+                }
+            }
+        });
+
+        $shiftItem->refresh();
         return response()->json(['data' => new ShiftItemResource($this->loadedShiftItem($shiftItem))]);
     }
 }
