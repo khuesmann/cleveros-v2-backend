@@ -58,7 +58,7 @@ class ShiftItemSemiFinishedProductMixtureController extends Controller
 
         $sfMixture->update([
             'amount'  => $validated['amount'],
-            'user_id' => $validated['user_id'] ?? $sfMixture->user_id,
+            'user_id' => array_key_exists('user_id', $validated) ? $validated['user_id'] : $sfMixture->user_id,
         ]);
         $this->syncEntries($sfMixture, $validated['entries']);
 

@@ -61,7 +61,7 @@ class ShiftItemFruitController extends Controller
 
         $shiftItemFruit->update([
             'amount'  => $validated['amount'],
-            'user_id' => $validated['user_id'] ?? $shiftItemFruit->user_id,
+            'user_id' => array_key_exists('user_id', $validated) ? $validated['user_id'] : $shiftItemFruit->user_id,
         ]);
         $this->syncEntries($shiftItemFruit, $validated['entries']);
 

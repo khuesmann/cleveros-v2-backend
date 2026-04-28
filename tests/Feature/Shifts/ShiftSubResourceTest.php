@@ -321,6 +321,23 @@ class ShiftSubResourceTest extends TestCase
           ->assertJsonCount(1, 'data.entries');
     }
 
+    public function test_can_update_semi_finished_mixture(): void
+    {
+        $sfId = $this->tenant->run(fn () => \App\Models\ShiftItemSemiFinishedProductMixture::create([
+            'shift_item_id' => $this->shiftItemId,
+            'amount'        => 20.0,
+        ])->id);
+
+        $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/semi-finished-mixtures/{$sfId}", [
+            'amount'  => 35.0,
+            'entries' => [
+                ['product_id' => $this->productId, 'amount' => 35.0],
+            ],
+        ])->assertStatus(200)
+          ->assertJsonPath('data.amount', 35.0)
+          ->assertJsonCount(1, 'data.entries');
+    }
+
     public function test_can_delete_semi_finished_mixture(): void
     {
         $sfId = $this->tenant->run(fn () => ShiftItemSemiFinishedProductMixture::create([

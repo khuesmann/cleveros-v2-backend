@@ -64,7 +64,7 @@ class ShiftItemMixtureController extends Controller
 
         $shiftItemMixture->update([
             'amount'  => $validated['amount'],
-            'user_id' => $validated['user_id'] ?? $shiftItemMixture->user_id,
+            'user_id' => array_key_exists('user_id', $validated) ? $validated['user_id'] : $shiftItemMixture->user_id,
         ]);
         $this->syncEntries($shiftItemMixture, $validated['entries']);
 
