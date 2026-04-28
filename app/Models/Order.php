@@ -14,6 +14,12 @@ class Order extends Model
         'confirmed', 'customer_order_number', 'current_order_state', 'sort_number',
     ];
 
+    protected $attributes = [
+        'confirmed'           => false,
+        'current_order_state' => 1,
+        'sort_number'         => 0,
+    ];
+
     protected $casts = [
         'completion_date'     => 'date',
         'confirmed'           => 'boolean',

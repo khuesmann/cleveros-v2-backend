@@ -7,4 +7,5 @@ Route::middleware(['tenancy'])->group(function () {
     Route::group([], base_path('routes/settings.php'));
     Route::group([], base_path('routes/goods-in.php'));
     Route::group([], base_path('routes/goods-out.php'));
+    Route::group([], base_path('routes/orders.php'));
 });
