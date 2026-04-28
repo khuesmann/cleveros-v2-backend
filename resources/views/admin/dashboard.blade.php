@@ -213,7 +213,10 @@ function dashboard() {
         },
 
         async copyToken(tenant) {
-            const res = await fetch('/admin/api/tenants/' + tenant.id + '/token');
+            const res = await fetch('/admin/api/tenants/' + tenant.id + '/token', {
+                method:  'POST',
+                headers: { 'X-CSRF-TOKEN': this.csrfToken() },
+            });
             if (!res.ok) {
                 alert('No admin user found in this tenant.');
                 return;

@@ -186,7 +186,7 @@ class AdminApiTest extends TestCase
         });
 
         $this->actingAs($this->admin, 'admin')
-             ->getJson('/admin/api/tenants/acme/token')
+             ->postJson('/admin/api/tenants/acme/token')
              ->assertStatus(422)
              ->assertJsonStructure(['message']);
     }
@@ -197,7 +197,7 @@ class AdminApiTest extends TestCase
         Tenant::create(['id' => 'acme', 'name' => 'Acme']);
 
         $this->actingAs($this->admin, 'admin')
-             ->getJson('/admin/api/tenants/acme/token')
+             ->postJson('/admin/api/tenants/acme/token')
              ->assertStatus(200)
              ->assertJsonStructure(['token']);
     }
@@ -205,7 +205,7 @@ class AdminApiTest extends TestCase
     public function test_token_returns_404_for_unknown_tenant(): void
     {
         $this->actingAs($this->admin, 'admin')
-             ->getJson('/admin/api/tenants/nonexistent/token')
+             ->postJson('/admin/api/tenants/nonexistent/token')
              ->assertStatus(404);
     }
 

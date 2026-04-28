@@ -21,6 +21,11 @@ class AdminCreate extends Command
             return self::FAILURE;
         }
 
+        if (strlen($password) < 12) {
+            $this->error('Password must be at least 12 characters.');
+            return self::FAILURE;
+        }
+
         if (Admin::where('email', $email)->exists()) {
             $this->error("Admin with email {$email} already exists.");
             return self::FAILURE;

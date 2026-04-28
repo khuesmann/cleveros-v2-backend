@@ -145,17 +145,25 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_create_command_creates_admin(): void
     {
-        $this->artisan('admin:create', ['email' => 'new@test.com', 'password' => 'pass123'])
+        $this->artisan('admin:create', ['email' => 'new@test.com', 'password' => 'password123456'])
              ->assertExitCode(0);
 
         $this->assertDatabaseHas('admins', ['email' => 'new@test.com']);
+    }
+
+    public function test_admin_create_command_fails_on_short_password(): void
+    {
+        $this->artisan('admin:create', ['email' => 'new@test.com', 'password' => 'short'])
+             ->assertExitCode(1);
+
+        $this->assertDatabaseMissing('admins', ['email' => 'new@test.com']);
     }
 
     public function test_admin_create_command_fails_on_duplicate_email(): void
     {
         Admin::create(['email' => 'existing@test.com', 'password' => 'pass']);
 
-        $this->artisan('admin:create', ['email' => 'existing@test.com', 'password' => 'pass123'])
+        $this->artisan('admin:create', ['email' => 'existing@test.com', 'password' => 'password123456'])
              ->assertExitCode(1);
 
         $this->assertDatabaseCount('admins', 1);
