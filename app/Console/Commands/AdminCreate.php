@@ -16,6 +16,11 @@ class AdminCreate extends Command
         $email    = $this->argument('email');
         $password = $this->argument('password');
 
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->error("Invalid email address: {$email}");
+            return self::FAILURE;
+        }
+
         if (Admin::where('email', $email)->exists()) {
             $this->error("Admin with email {$email} already exists.");
             return self::FAILURE;

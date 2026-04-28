@@ -98,20 +98,26 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_seeder_creates_admin_from_env(): void
     {
+        $_ENV['ADMIN_EMAIL'] = 'master@example.com';
         putenv('ADMIN_EMAIL=master@example.com');
+        $_ENV['ADMIN_PASSWORD'] = 'masterpass123';
         putenv('ADMIN_PASSWORD=masterpass123');
 
         $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
 
         $this->assertDatabaseHas('admins', ['email' => 'master@example.com']);
 
+        unset($_ENV['ADMIN_EMAIL']);
         putenv('ADMIN_EMAIL');
+        unset($_ENV['ADMIN_PASSWORD']);
         putenv('ADMIN_PASSWORD');
     }
 
     public function test_admin_seeder_is_idempotent(): void
     {
+        $_ENV['ADMIN_EMAIL'] = 'master@example.com';
         putenv('ADMIN_EMAIL=master@example.com');
+        $_ENV['ADMIN_PASSWORD'] = 'masterpass123';
         putenv('ADMIN_PASSWORD=masterpass123');
 
         $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
@@ -119,13 +125,17 @@ class AdminAuthTest extends TestCase
 
         $this->assertDatabaseCount('admins', 1);
 
+        unset($_ENV['ADMIN_EMAIL']);
         putenv('ADMIN_EMAIL');
+        unset($_ENV['ADMIN_PASSWORD']);
         putenv('ADMIN_PASSWORD');
     }
 
     public function test_admin_seeder_skips_when_env_not_set(): void
     {
+        unset($_ENV['ADMIN_EMAIL']);
         putenv('ADMIN_EMAIL');
+        unset($_ENV['ADMIN_PASSWORD']);
         putenv('ADMIN_PASSWORD');
 
         $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
