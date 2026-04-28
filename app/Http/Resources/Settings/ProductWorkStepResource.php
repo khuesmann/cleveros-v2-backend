@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Settings;
 
+use App\Http\Resources\Settings\WorkStepResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProductWorkStepResource extends JsonResource

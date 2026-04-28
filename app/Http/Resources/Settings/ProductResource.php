@@ -2,7 +2,10 @@
 
 namespace App\Http\Resources\Settings;
 
+use App\Http\Resources\Settings\PalletTypeResource;
+use App\Http\Resources\Settings\ProductionLineResource;
 use App\Http\Resources\Settings\ProductWorkStepResource;
+use App\Http\Resources\Settings\RecipeResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class ProductResource extends JsonResource

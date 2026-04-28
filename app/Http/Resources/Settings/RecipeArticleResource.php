@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Settings;
 
+use App\Http\Resources\Settings\ArticleNameResource;
+use App\Http\Resources\Settings\SupplierResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class RecipeArticleResource extends JsonResource
