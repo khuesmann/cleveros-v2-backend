@@ -95,4 +95,59 @@ class AdminAuthTest extends TestCase
              ->get('/admin/login')
              ->assertRedirect('/admin');
     }
+
+    public function test_admin_seeder_creates_admin_from_env(): void
+    {
+        putenv('ADMIN_EMAIL=master@example.com');
+        putenv('ADMIN_PASSWORD=masterpass123');
+
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
+
+        $this->assertDatabaseHas('admins', ['email' => 'master@example.com']);
+
+        putenv('ADMIN_EMAIL');
+        putenv('ADMIN_PASSWORD');
+    }
+
+    public function test_admin_seeder_is_idempotent(): void
+    {
+        putenv('ADMIN_EMAIL=master@example.com');
+        putenv('ADMIN_PASSWORD=masterpass123');
+
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
+
+        $this->assertDatabaseCount('admins', 1);
+
+        putenv('ADMIN_EMAIL');
+        putenv('ADMIN_PASSWORD');
+    }
+
+    public function test_admin_seeder_skips_when_env_not_set(): void
+    {
+        putenv('ADMIN_EMAIL');
+        putenv('ADMIN_PASSWORD');
+
+        $this->artisan('db:seed', ['--class' => 'Database\\Seeders\\AdminSeeder']);
+
+        $this->assertDatabaseCount('admins', 0);
+    }
+
+    public function test_admin_create_command_creates_admin(): void
+    {
+        $this->artisan('admin:create', ['email' => 'new@test.com', 'password' => 'pass123'])
+             ->assertExitCode(0);
+
+        $this->assertDatabaseHas('admins', ['email' => 'new@test.com']);
+    }
+
+    public function test_admin_create_command_fails_on_duplicate_email(): void
+    {
+        Admin::create(['email' => 'existing@test.com', 'password' => 'pass']);
+
+        $this->artisan('admin:create', ['email' => 'existing@test.com', 'password' => 'pass123'])
+             ->assertExitCode(1);
+
+        $this->assertDatabaseCount('admins', 1);
+    }
 }
