@@ -191,6 +191,24 @@ class AdminApiTest extends TestCase
              ->assertJsonStructure(['message']);
     }
 
+    public function test_token_returns_token_for_tenant_with_admin_user(): void
+    {
+        // TenantDatabaseSeeder seeds an admin user automatically on Tenant::create()
+        Tenant::create(['id' => 'acme', 'name' => 'Acme']);
+
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/tenants/acme/token')
+             ->assertStatus(200)
+             ->assertJsonStructure(['token']);
+    }
+
+    public function test_token_returns_404_for_unknown_tenant(): void
+    {
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/tenants/nonexistent/token')
+             ->assertStatus(404);
+    }
+
     // --- tenantStats ---
 
     public function test_tenant_stats_returns_correct_structure(): void

@@ -38,15 +38,11 @@ class AdminApiController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'name'   => 'required|string|max:255',
+            'name'   => ['required', 'string', 'max:255', Rule::unique('tenants', 'name')],
             'domain' => ['required', 'string', Rule::unique('domains', 'domain')],
         ]);
 
         $id = Str::slug($validated['name']);
-
-        if (Tenant::find($id)) {
-            return response()->json(['errors' => ['name' => ['A tenant with this name already exists.']]], 422);
-        }
 
         $tenant = Tenant::create(['id' => $id, 'name' => $validated['name']]);
         $tenant->domains()->create(['domain' => $validated['domain']]);
