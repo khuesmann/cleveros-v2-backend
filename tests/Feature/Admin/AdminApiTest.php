@@ -3,7 +3,9 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Admin;
+use App\Models\Central\Domain;
 use App\Models\Central\Tenant;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -102,5 +104,114 @@ class AdminApiTest extends TestCase
                  ->assertJsonPath('0.db_ok', true);
 
         $this->assertTrue(file_exists(database_path('tenantacme')));
+    }
+
+    // --- store ---
+
+    public function test_store_creates_tenant_and_returns_201(): void
+    {
+        $response = $this->actingAs($this->admin, 'admin')
+                         ->postJson('/admin/api/tenants', [
+                             'name'   => 'Acme Corp',
+                             'domain' => 'acme.localhost',
+                         ]);
+
+        $response->assertStatus(201)
+                 ->assertJsonPath('id', 'acme-corp')
+                 ->assertJsonPath('name', 'Acme Corp')
+                 ->assertJsonPath('domain', 'acme.localhost');
+
+        $this->assertDatabaseHas('tenants', ['id' => 'acme-corp', 'name' => 'Acme Corp']);
+        $this->assertDatabaseHas('domains', ['domain' => 'acme.localhost']);
+    }
+
+    public function test_store_validates_required_fields(): void
+    {
+        $this->actingAs($this->admin, 'admin')
+             ->postJson('/admin/api/tenants', [])
+             ->assertStatus(422)
+             ->assertJsonStructure(['errors' => ['name', 'domain']]);
+    }
+
+    public function test_store_rejects_duplicate_domain(): void
+    {
+        Tenant::create(['id' => 'first', 'name' => 'First']);
+        Domain::create(['domain' => 'taken.localhost', 'tenant_id' => 'first']);
+
+        $this->actingAs($this->admin, 'admin')
+             ->postJson('/admin/api/tenants', ['name' => 'Second', 'domain' => 'taken.localhost'])
+             ->assertStatus(422)
+             ->assertJsonStructure(['errors' => ['domain']]);
+    }
+
+    public function test_store_rejects_duplicate_name(): void
+    {
+        Tenant::create(['id' => 'acme', 'name' => 'Acme']);
+
+        $this->actingAs($this->admin, 'admin')
+             ->postJson('/admin/api/tenants', ['name' => 'Acme', 'domain' => 'new.localhost'])
+             ->assertStatus(422)
+             ->assertJsonStructure(['errors' => ['name']]);
+    }
+
+    // --- destroy ---
+
+    public function test_destroy_deletes_tenant(): void
+    {
+        Tenant::create(['id' => 'to-delete', 'name' => 'To Delete']);
+
+        $this->actingAs($this->admin, 'admin')
+             ->deleteJson('/admin/api/tenants/to-delete')
+             ->assertStatus(204);
+
+        $this->assertDatabaseMissing('tenants', ['id' => 'to-delete']);
+    }
+
+    public function test_destroy_returns_404_for_unknown_tenant(): void
+    {
+        $this->actingAs($this->admin, 'admin')
+             ->deleteJson('/admin/api/tenants/nonexistent')
+             ->assertStatus(404);
+    }
+
+    // --- token ---
+
+    public function test_token_returns_422_when_no_admin_user_in_tenant(): void
+    {
+        $tenant = Tenant::create(['id' => 'acme', 'name' => 'Acme']);
+
+        // The seeder creates an admin user; delete all users so the 422 path is exercised.
+        $tenant->run(function () {
+            User::query()->delete();
+        });
+
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/tenants/acme/token')
+             ->assertStatus(422)
+             ->assertJsonStructure(['message']);
+    }
+
+    // --- tenantStats ---
+
+    public function test_tenant_stats_returns_correct_structure(): void
+    {
+        $tenant = Tenant::create(['id' => 'acme', 'name' => 'Acme']);
+
+        // The seeder creates 1 admin user; delete all tenant data so counts are zero.
+        $tenant->run(function () {
+            User::query()->delete();
+        });
+
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/tenants/acme/stats')
+             ->assertStatus(200)
+             ->assertJson(['users' => 0, 'orders' => 0, 'shifts' => 0]);
+    }
+
+    public function test_tenant_stats_returns_404_for_unknown_tenant(): void
+    {
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/tenants/nonexistent/stats')
+             ->assertStatus(404);
     }
 }
