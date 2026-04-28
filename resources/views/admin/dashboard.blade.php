@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @section('content')
-<div x-data="dashboard()" x-init="init()">
+<div x-data="dashboard()">
 
     {{-- Stats bar --}}
     <div class="grid grid-cols-3 gap-4 mb-6">
@@ -23,6 +23,9 @@
     </div>
 
     {{-- Tenants table --}}
+    <div x-show="initError"
+         class="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded mb-4"
+         x-text="initError"></div>
     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
         <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
             <span class="text-sm font-semibold text-slate-900">Tenants</span>
@@ -93,7 +96,7 @@
     {{-- Add Tenant Modal --}}
     <div x-show="showAddModal"
          class="fixed inset-0 bg-black/40 flex items-center justify-center z-50"
-         @keydown.escape.window="showAddModal = false">
+         @keydown.escape.window="showAddModal = false; addError = null; newTenant = { name: '', domain: '' }">
         <div class="bg-white rounded-lg shadow-xl p-6 w-full max-w-md" @click.stop>
             <h2 class="text-base font-semibold text-slate-900 mb-4">Add Tenant</h2>
 
@@ -135,6 +138,7 @@ function dashboard() {
         stats:         null,
         tenants:       [],
         loading:       true,
+        initError:     null,
         showAddModal:  false,
         newTenant:     { name: '', domain: '' },
         addError:      null,
@@ -146,13 +150,18 @@ function dashboard() {
         },
 
         async init() {
-            const [statsRes, tenantsRes] = await Promise.all([
-                fetch('/admin/api/stats'),
-                fetch('/admin/api/tenants'),
-            ]);
-            this.stats   = await statsRes.json();
-            this.tenants = (await tenantsRes.json()).map(t => ({ ...t, _open: false, _stats: null }));
-            this.loading = false;
+            try {
+                const [statsRes, tenantsRes] = await Promise.all([
+                    fetch('/admin/api/stats'),
+                    fetch('/admin/api/tenants'),
+                ]);
+                this.stats   = await statsRes.json();
+                this.tenants = (await tenantsRes.json()).map(t => ({ ...t, _open: false, _stats: null }));
+            } catch (e) {
+                this.initError = 'Failed to load dashboard data. Please refresh the page.';
+            } finally {
+                this.loading = false;
+            }
         },
 
         async refresh() {
@@ -188,11 +197,19 @@ function dashboard() {
 
         async deleteTenant(id) {
             this.deleteConfirm = null;
-            await fetch('/admin/api/tenants/' + id, {
-                method:  'DELETE',
-                headers: { 'X-CSRF-TOKEN': this.csrfToken() },
-            });
-            await this.refresh();
+            try {
+                const res = await fetch('/admin/api/tenants/' + id, {
+                    method:  'DELETE',
+                    headers: { 'X-CSRF-TOKEN': this.csrfToken() },
+                });
+                if (!res.ok) {
+                    alert('Failed to delete tenant.');
+                    return;
+                }
+                await this.refresh();
+            } catch (e) {
+                alert('Network error while deleting tenant.');
+            }
         },
 
         async copyToken(tenant) {
@@ -202,16 +219,24 @@ function dashboard() {
                 return;
             }
             const data = await res.json();
-            navigator.clipboard.writeText(data.token);
-            this.copiedToken = tenant.id;
-            setTimeout(() => { this.copiedToken = null; }, 2000);
+            try {
+                await navigator.clipboard.writeText(data.token);
+                this.copiedToken = tenant.id;
+                setTimeout(() => { this.copiedToken = null; }, 2000);
+            } catch (e) {
+                alert('Could not copy token to clipboard. Token: ' + data.token);
+            }
         },
 
         async loadStats(tenant) {
             tenant._open = !tenant._open;
             if (tenant._open && !tenant._stats) {
-                const res      = await fetch('/admin/api/tenants/' + tenant.id + '/stats');
-                tenant._stats  = await res.json();
+                try {
+                    const res     = await fetch('/admin/api/tenants/' + tenant.id + '/stats');
+                    tenant._stats = await res.json();
+                } catch (e) {
+                    tenant._open = false;
+                }
             }
         },
     };
