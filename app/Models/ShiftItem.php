@@ -16,9 +16,14 @@ class ShiftItem extends Model
     ];
 
     protected $casts = [
-        'shift_date'  => 'date',
-        'mhd'         => 'date',
-        'total_costs' => 'array',
+        'shift_date'          => 'date',
+        'mhd'                 => 'date',
+        'total_costs'         => 'array',
+        'amount'              => 'float',
+        'planned_quantity_kg' => 'float',
+        'waste_mixture'       => 'float',
+        'waste_fruits'        => 'float',
+        'gas'                 => 'float',
     ];
 
     public function order(): BelongsTo { return $this->belongsTo(Order::class, 'order_id'); }
