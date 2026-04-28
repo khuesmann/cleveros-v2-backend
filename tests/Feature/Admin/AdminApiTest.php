@@ -74,4 +74,17 @@ class AdminApiTest extends TestCase
                  ->assertJsonPath('0.name', 'Acme Corp')
                  ->assertJsonPath('0.db_ok', true); // CreateDatabase job ran via event
     }
+
+    public function test_tenants_db_ok_is_true_when_database_file_exists(): void
+    {
+        Tenant::create(['id' => 'acme', 'name' => 'Acme Corp']);
+
+        $response = $this->actingAs($this->admin, 'admin')
+                         ->getJson('/admin/api/tenants');
+
+        $response->assertStatus(200)
+                 ->assertJsonPath('0.db_ok', true);
+
+        $this->assertTrue(file_exists(database_path('tenantacme')));
+    }
 }
