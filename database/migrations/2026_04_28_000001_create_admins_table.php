@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    protected $connection = 'sqlite';
+
     public function up(): void
     {
         Schema::create('admins', function (Blueprint $table) {

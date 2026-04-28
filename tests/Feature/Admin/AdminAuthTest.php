@@ -15,7 +15,7 @@ class AdminAuthTest extends TestCase
     {
         $admin = Admin::create([
             'email'    => 'admin@test.com',
-            'password' => bcrypt('password'),
+            'password' => 'password',
         ]);
 
         $this->assertDatabaseHas('admins', ['email' => 'admin@test.com']);
@@ -24,7 +24,7 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_guard_can_authenticate(): void
     {
-        Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('password')]);
+        Admin::create(['email' => 'admin@test.com', 'password' => 'password']);
 
         $result = Auth::guard('admin')->attempt([
             'email'    => 'admin@test.com',
@@ -36,7 +36,7 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_guard_rejects_wrong_password(): void
     {
-        Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('correct')]);
+        Admin::create(['email' => 'admin@test.com', 'password' => 'correct']);
 
         $result = Auth::guard('admin')->attempt([
             'email'    => 'admin@test.com',
@@ -58,7 +58,7 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_can_login_via_form(): void
     {
-        Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('password')]);
+        Admin::create(['email' => 'admin@test.com', 'password' => 'password']);
 
         $this->post('/admin/login', ['email' => 'admin@test.com', 'password' => 'password'])
              ->assertRedirect('/admin');
@@ -68,7 +68,7 @@ class AdminAuthTest extends TestCase
 
     public function test_login_fails_with_wrong_credentials(): void
     {
-        Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('correct')]);
+        Admin::create(['email' => 'admin@test.com', 'password' => 'correct']);
 
         $this->post('/admin/login', ['email' => 'admin@test.com', 'password' => 'wrong'])
              ->assertSessionHasErrors('email');
@@ -78,7 +78,7 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_can_logout(): void
     {
-        $admin = Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('password')]);
+        $admin = Admin::create(['email' => 'admin@test.com', 'password' => 'password']);
 
         $this->actingAs($admin, 'admin')
              ->post('/admin/logout')
@@ -89,7 +89,7 @@ class AdminAuthTest extends TestCase
 
     public function test_login_page_redirects_to_dashboard_if_already_authed(): void
     {
-        $admin = Admin::create(['email' => 'admin@test.com', 'password' => bcrypt('password')]);
+        $admin = Admin::create(['email' => 'admin@test.com', 'password' => 'password']);
 
         $this->actingAs($admin, 'admin')
              ->get('/admin/login')

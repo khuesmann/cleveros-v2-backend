@@ -10,8 +10,8 @@ Route::prefix('admin')->group(function () {
     Route::post('login', [AdminLoginController::class, 'login']);
 
     Route::middleware('auth:admin')->group(function () {
-        Route::post('logout', [AdminLoginController::class, 'logout']);
-        Route::get('/', [AdminDashboardController::class, 'index']);
+        Route::post('logout', [AdminLoginController::class, 'logout'])->name('admin.logout');
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
 
         Route::prefix('api')->group(function () {
             Route::get('stats', [AdminApiController::class, 'stats']);

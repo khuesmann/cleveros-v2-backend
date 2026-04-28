@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class AdminLoginController extends Controller
 {
-    public function showLogin()
+    public function showLogin(): \Illuminate\Http\RedirectResponse|\Illuminate\View\View
     {
         if (Auth::guard('admin')->check()) {
             return redirect('/admin');
@@ -16,7 +16,7 @@ class AdminLoginController extends Controller
         return view('admin.login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request): \Illuminate\Http\RedirectResponse
     {
         $credentials = $request->validate([
             'email'    => 'required|email',
@@ -28,10 +28,10 @@ class AdminLoginController extends Controller
         }
 
         $request->session()->regenerate();
-        return redirect('/admin');
+        return redirect()->intended('/admin');
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): \Illuminate\Http\RedirectResponse
     {
         Auth::guard('admin')->logout();
         $request->session()->invalidate();

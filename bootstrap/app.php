@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->redirectGuestsTo(function (Request $request) {
-            if (str_starts_with($request->path(), 'admin')) {
+            if ($request->path() === 'admin' || str_starts_with($request->path(), 'admin/')) {
                 return route('admin.login');
             }
 
@@ -39,9 +39,5 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, Request $request) {
-            if (str_starts_with($request->path(), 'admin')) {
-                return redirect()->route('admin.login');
-            }
-        });
+        //
     })->create();
