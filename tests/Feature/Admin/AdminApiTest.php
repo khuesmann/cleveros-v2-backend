@@ -23,6 +23,8 @@ class AdminApiTest extends TestCase
 
     // --- stats ---
 
+    // getJson() sends Accept: application/json, causing Laravel's Authenticate middleware
+    // to return 401 instead of redirecting to login for unauthenticated requests.
     public function test_stats_requires_admin_auth(): void
     {
         $this->getJson('/admin/api/stats')->assertStatus(401);
@@ -46,8 +48,22 @@ class AdminApiTest extends TestCase
              ->assertJsonPath('total_tenants', 2);
     }
 
+    public function test_stats_new_this_month_only_counts_current_month_tenants(): void
+    {
+        Tenant::create(['id' => 'old', 'name' => 'Old']);
+        \Illuminate\Support\Facades\DB::table('tenants')->where('id', 'old')->update(['created_at' => now()->subMonths(2)]);
+        Tenant::create(['id' => 'new', 'name' => 'New']);
+
+        $this->actingAs($this->admin, 'admin')
+             ->getJson('/admin/api/stats')
+             ->assertJsonPath('total_tenants', 2)
+             ->assertJsonPath('new_this_month', 1);
+    }
+
     // --- tenants list ---
 
+    // getJson() sends Accept: application/json, causing Laravel's Authenticate middleware
+    // to return 401 instead of redirecting to login for unauthenticated requests.
     public function test_tenants_requires_admin_auth(): void
     {
         $this->getJson('/admin/api/tenants')->assertStatus(401);

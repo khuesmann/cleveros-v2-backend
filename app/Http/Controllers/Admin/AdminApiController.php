@@ -27,9 +27,9 @@ class AdminApiController extends Controller
         $tenants = Tenant::with('domains')->get()->map(fn (Tenant $tenant) => [
             'id'         => $tenant->id,
             'name'       => $tenant->name,
-            'domain'     => optional($tenant->domains->first())->domain,
+            'domain'     => $tenant->domains->first()?->domain,
             'created_at' => $tenant->created_at,
-            'db_ok'      => file_exists(database_path('tenant' . $tenant->id)),
+            'db_ok'      => file_exists(database_path(config('tenancy.database.prefix', 'tenant') . $tenant->id . config('tenancy.database.suffix', ''))),
         ]);
 
         return response()->json($tenants);
