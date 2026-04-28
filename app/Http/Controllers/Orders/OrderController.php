@@ -8,6 +8,7 @@ use App\Models\Order;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
@@ -75,7 +76,8 @@ class OrderController extends Controller
 
     public function confirm(Order $order): JsonResponse
     {
-        $order->update(['confirmed' => !$order->confirmed]);
+        DB::table('orders')->where('id', $order->id)->update(['confirmed' => DB::raw('NOT confirmed')]);
+        $order->refresh();
         return response()->json(['data' => new OrderResource($this->loadedOrder($order))]);
     }
 }

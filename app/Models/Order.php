@@ -21,10 +21,11 @@ class Order extends Model
     ];
 
     protected $casts = [
-        'completion_date'     => 'date',
-        'confirmed'           => 'boolean',
-        'planned_quantity_kg' => 'float',
-        'current_order_state' => 'integer',
+        'completion_date'        => 'date',
+        'confirmed'              => 'boolean',
+        'planned_quantity_kg'    => 'float',
+        'planned_quantity_units' => 'integer',
+        'current_order_state'    => 'integer',
     ];
 
     public function product(): BelongsTo
