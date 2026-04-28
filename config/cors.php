@@ -25,9 +25,9 @@ return [
         env('FRONTEND_URL'),
     ]),
 
-    // Allows *.localhost subdomains (tenant routing in dev)
+    // Dev: *.test subdomains (Valet/dnsmasq). Production: set FRONTEND_URL_PATTERN in .env.
     'allowed_origins_patterns' => [
-        '#^https?://[a-z0-9-]+\.localhost(:\d+)?$#',
+        '#^https?://[a-z0-9-]+\.test(:\d+)?$#',
         env('FRONTEND_URL_PATTERN', ''),
     ],
 
