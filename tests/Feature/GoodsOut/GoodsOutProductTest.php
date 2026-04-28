@@ -166,4 +166,35 @@ class GoodsOutProductTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['data' => ['products']]);
     }
+
+    public function test_cannot_update_line_item_from_different_goods_out(): void
+    {
+        // Create a second GoodsOut and a product line item belonging to it
+        [$otherGoodsOutId, $lineId] = $this->tenant->run(function () {
+            $customer   = \App\Models\Customer::create(['name' => 'Other Customer']);
+            $address    = \App\Models\CustomerAddress::create(['customer_id' => $customer->id, 'city' => 'Hamburg']);
+            $openStatus = \App\Models\GoodsOutStatus::firstOrCreate(['code' => 'open'], ['name' => 'Open']);
+            $otherGoodsOut = \App\Models\GoodsOut::create([
+                'customer_address_id' => $address->id,
+                'goods_out_status_id' => $openStatus->id,
+            ]);
+            $lineItem = \App\Models\GoodsOutProduct::create([
+                'goods_out_id'    => $otherGoodsOut->id,
+                'saleable_type'   => 'App\\Models\\Product',
+                'saleable_id'     => $this->productId,
+                'ordered_amount'  => 10.0,
+                'units_per_pallet'=> 5,
+                'is_external'     => false,
+                'sequence_number' => 1,
+            ]);
+            return [$otherGoodsOut->id, $lineItem->id];
+        });
+
+        // Try to PATCH the line item via the WRONG GoodsOut ID — should get 404
+        $this->asManager()
+            ->patchJson("/api/goods-out/{$this->goodsOutId}/products/{$lineId}", [
+                'ordered_amount' => 99.0,
+            ])
+            ->assertStatus(404);
+    }
 }

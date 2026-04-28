@@ -32,7 +32,12 @@ class GoodsOutProductController extends Controller
         ]);
 
         $morphClass = $this->typeMap[$validated['saleable_type']];
-        $morphClass::findOrFail($validated['saleable_id']);
+        $saleable = $morphClass::find($validated['saleable_id']);
+        if (!$saleable) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'saleable_id' => ['The selected saleable_id is invalid.'],
+            ]);
+        }
 
         $lineItem = GoodsOutProduct::create([
             'goods_out_id'    => $goodsOut->id,
