@@ -43,4 +43,9 @@ class GoodsOut extends Model
     {
         return $this->hasMany(GoodsOutLog::class, 'goods_out_id')->latest();
     }
+
+    public function products(): HasMany
+    {
+        return $this->hasMany(GoodsOutProduct::class, 'goods_out_id');
+    }
 }
