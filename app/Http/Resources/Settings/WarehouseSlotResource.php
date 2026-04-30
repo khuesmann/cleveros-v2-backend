@@ -9,9 +9,17 @@ class WarehouseSlotResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'   => $this->id,
-            'name' => $this->name,
-            'code' => $this->code,
+            'id'    => $this->id,
+            'name'  => $this->name,
+            'code'  => $this->code,
+            'items' => $this->items->map(fn ($wi) => [
+                'id'             => $wi->id,
+                'amount'         => $wi->amount,
+                'article_name'   => $wi->item?->article?->articleName?->name,
+                'article_number' => $wi->item?->article?->article_number,
+                'weight_unit'    => $wi->item?->article?->weight_unit,
+                'lot_number'     => $wi->item?->lot_number,
+            ])->values(),
         ];
     }
 }

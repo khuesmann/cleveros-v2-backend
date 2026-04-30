@@ -15,7 +15,7 @@ class WarehouseController extends Controller
 {
     public function index(): JsonResponse
     {
-        $warehouses = Warehouse::with('rows.columns.slots')
+        $warehouses = Warehouse::with('rows.columns.slots.items.item.article.articleName')
             ->orderBy('sort_number')
             ->get();
 
@@ -110,7 +110,7 @@ class WarehouseController extends Controller
             }
         }
 
-        $warehouses = Warehouse::with('rows.columns.slots')
+        $warehouses = Warehouse::with('rows.columns.slots.items.item.article.articleName')
             ->orderBy('sort_number')
             ->get();
 
