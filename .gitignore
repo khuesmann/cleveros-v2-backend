@@ -27,3 +27,4 @@ Thumbs.db
 database/*.sqlite
 database/tenant*
 /frontend
+.superpowers/
