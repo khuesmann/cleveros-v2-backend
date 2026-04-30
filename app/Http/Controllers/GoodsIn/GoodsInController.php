@@ -8,6 +8,7 @@ use App\Models\GoodsIn;
 use App\Models\GoodsInArticle;
 use App\Models\GoodsInLog;
 use App\Models\GoodsInStatus;
+use App\Models\WarehouseItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -35,7 +36,7 @@ class GoodsInController extends Controller
             'delivery_date'                     => 'nullable|date',
             'delivery_slip'                     => 'nullable|string|max:255',
             'comment'                           => 'nullable|string',
-            'articles'                          => 'array',
+            'articles'                          => 'nullable|array',
             'articles.*.article_id'             => 'required|integer|exists:articles,id',
             'articles.*.lot_number'             => 'nullable|string|max:100',
             'articles.*.mhd'                    => 'nullable|date',
@@ -104,6 +105,92 @@ class GoodsInController extends Controller
     {
         $goodsIn->delete();
         return response()->json(null, 204);
+    }
+
+    public function addArticle(Request $request, GoodsIn $goodsIn): JsonResponse
+    {
+        $validated = $request->validate([
+            'article_id'             => 'required|integer|exists:articles,id',
+            'lot_number'             => 'nullable|string|max:100',
+            'mhd'                    => 'nullable|date',
+            'delivered_quantity'     => 'required|numeric|min:0',
+            'amount_of_units'        => 'required|integer|min:0',
+            'units_per_storage_area' => 'required|integer|min:1',
+        ]);
+
+        GoodsInArticle::create(array_merge(['goods_in_id' => $goodsIn->id], $validated));
+
+        GoodsInLog::create([
+            'goods_in_id' => $goodsIn->id,
+            'user_id'     => $request->user()->id,
+            'action'      => 'article_added',
+            'description' => 'Article added',
+        ]);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+
+    public function removeArticle(Request $request, GoodsIn $goodsIn, GoodsInArticle $article): JsonResponse
+    {
+        abort_if($article->goods_in_id !== $goodsIn->id, 404);
+
+        $article->delete();
+
+        GoodsInLog::create([
+            'goods_in_id' => $goodsIn->id,
+            'user_id'     => $request->user()->id,
+            'action'      => 'article_removed',
+            'description' => 'Article removed',
+        ]);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+
+    public function assignSlots(Request $request, GoodsIn $goodsIn): JsonResponse
+    {
+        $validated = $request->validate([
+            'assignments'                       => 'required|array|min:1',
+            'assignments.*.goods_in_article_id' => 'required|integer|exists:goods_in_articles,id',
+            'assignments.*.warehouse_slot_id'   => 'required|integer|exists:warehouse_slots,id',
+        ]);
+
+        DB::transaction(function () use ($validated, $goodsIn, $request) {
+            foreach ($validated['assignments'] as $assignment) {
+                $article = GoodsInArticle::findOrFail($assignment['goods_in_article_id']);
+                abort_if($article->goods_in_id !== $goodsIn->id, 422, 'Article does not belong to this goods-in.');
+
+                WarehouseItem::create([
+                    'warehouse_slot_id' => $assignment['warehouse_slot_id'],
+                    'item_type'         => GoodsInArticle::class,
+                    'item_id'           => $article->id,
+                    'amount'            => $article->delivered_quantity,
+                ]);
+
+                $article->update(['is_warehoused' => true]);
+            }
+
+            $allWarehoused = $goodsIn->articles()->where('is_warehoused', false)->doesntExist();
+            if ($allWarehoused && $goodsIn->status->code === 'open') {
+                $warehousedStatus = GoodsInStatus::where('code', 'warehoused')->firstOrFail();
+                $goodsIn->update(['status_id' => $warehousedStatus->id]);
+
+                GoodsInLog::create([
+                    'goods_in_id' => $goodsIn->id,
+                    'user_id'     => $request->user()->id,
+                    'action'      => 'status_changed',
+                    'description' => "Status changed to {$warehousedStatus->name}",
+                ]);
+            }
+
+            GoodsInLog::create([
+                'goods_in_id' => $goodsIn->id,
+                'user_id'     => $request->user()->id,
+                'action'      => 'articles_warehoused',
+                'description' => count($validated['assignments']) . ' article(s) assigned to warehouse slots.',
+            ]);
+        });
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
     }
 
     public function advance(Request $request, GoodsIn $goodsIn): JsonResponse

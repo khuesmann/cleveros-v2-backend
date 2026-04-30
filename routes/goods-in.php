@@ -10,6 +10,9 @@ Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('goods-in'
     Route::get('/{goodsIn}',           [GoodsInController::class, 'show']);
     Route::patch('/{goodsIn}',         [GoodsInController::class, 'update']);
     Route::delete('/{goodsIn}',        [GoodsInController::class, 'destroy']);
-    Route::post('/{goodsIn}/advance',  [GoodsInController::class, 'advance']);
-    Route::get('/{goodsIn}/trace',     [GoodsInTraceController::class, 'show']);
+    Route::post('/{goodsIn}/assign-slots',        [GoodsInController::class, 'assignSlots']);
+    Route::post('/{goodsIn}/advance',           [GoodsInController::class, 'advance']);
+    Route::post('/{goodsIn}/articles',          [GoodsInController::class, 'addArticle']);
+    Route::delete('/{goodsIn}/articles/{article}', [GoodsInController::class, 'removeArticle']);
+    Route::get('/{goodsIn}/trace',              [GoodsInTraceController::class, 'show']);
 });
