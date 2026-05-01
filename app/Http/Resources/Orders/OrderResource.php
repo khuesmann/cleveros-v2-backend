@@ -25,6 +25,8 @@ class OrderResource extends JsonResource
             'customer_order_number'  => $this->customer_order_number,
             'current_order_state'    => $this->current_order_state,
             'sort_number'            => $this->sort_number,
+            'created_at'             => $this->created_at?->toDateTimeString(),
+            'shift_items_count'      => $this->shift_items_count ?? 0,
             'product'                => ProductResource::make($this->whenLoaded('product')),
             'production_line'        => ProductionLineResource::make($this->whenLoaded('productionLine')),
             'pallet_type'            => PalletTypeResource::make($this->whenLoaded('palletType')),

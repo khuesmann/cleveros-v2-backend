@@ -21,7 +21,10 @@ class OrderController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return OrderResource::collection(
-            Order::with(['product', 'productionLine'])->orderBy('sort_number')->paginate(25)
+            Order::with(['product', 'productionLine', 'palletType'])
+                ->withCount('shiftItems')
+                ->orderBy('sort_number')
+                ->paginate(25)
         );
     }
 
