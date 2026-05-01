@@ -20,7 +20,7 @@ class ProductController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ProductResource::collection(
-            Product::with(['recipe', 'productionLine'])->paginate(25)
+            Product::with(['recipe.recipeArticles', 'recipe.recipeProducts', 'productionLine'])->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 
