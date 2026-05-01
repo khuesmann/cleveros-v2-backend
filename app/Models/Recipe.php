@@ -23,4 +23,29 @@ class Recipe extends Model
     {
         return $this->hasMany(Product::class, 'recipe_id');
     }
+
+    public function fillFruits(): HasMany
+    {
+        return $this->hasMany(RecipeArticle::class, 'recipe_id')->where('usage_type', 'fruit');
+    }
+
+    public function brineArticles(): HasMany
+    {
+        return $this->hasMany(RecipeArticle::class, 'recipe_id')->where('usage_type', 'brine');
+    }
+
+    public function getHasFruitsAttribute(): bool
+    {
+        return $this->recipeArticles()->where('usage_type', 'fruit')->exists();
+    }
+
+    public function getHasBrinesAttribute(): bool
+    {
+        return $this->recipeArticles()->where('usage_type', 'brine')->exists();
+    }
+
+    public function getHasRecipeProductsAttribute(): bool
+    {
+        return $this->recipeProducts()->exists();
+    }
 }
