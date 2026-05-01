@@ -26,16 +26,25 @@ class Recipe extends Model
 
     public function getHasFruitsAttribute(): bool
     {
+        if ($this->relationLoaded('recipeArticles')) {
+            return $this->recipeArticles->where('usage_type', 'fruit')->isNotEmpty();
+        }
         return $this->recipeArticles()->where('usage_type', 'fruit')->exists();
     }
 
     public function getHasBrinesAttribute(): bool
     {
+        if ($this->relationLoaded('recipeArticles')) {
+            return $this->recipeArticles->where('usage_type', 'brine')->isNotEmpty();
+        }
         return $this->recipeArticles()->where('usage_type', 'brine')->exists();
     }
 
     public function getHasRecipeProductsAttribute(): bool
     {
+        if ($this->relationLoaded('recipeProducts')) {
+            return $this->recipeProducts->isNotEmpty();
+        }
         return $this->recipeProducts()->exists();
     }
 }
