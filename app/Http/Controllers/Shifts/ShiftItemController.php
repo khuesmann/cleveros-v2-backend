@@ -17,7 +17,7 @@ class ShiftItemController extends Controller
     private function loadedShiftItem(ShiftItem $shiftItem): ShiftItem
     {
         return $shiftItem->load([
-            'order', 'shiftType', 'shiftState',
+            'order.product.recipe', 'shiftType', 'shiftState',
             'mixtures.entries', 'fruits.entries',
             'brines', 'packagings', 'employees', 'sfMixtures.entries',
         ]);
