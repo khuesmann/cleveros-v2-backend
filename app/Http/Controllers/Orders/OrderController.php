@@ -15,7 +15,7 @@ class OrderController extends Controller
 {
     private function loadedOrder(Order $order): Order
     {
-        return $order->load(['product', 'productionLine', 'palletType', 'shiftItems']);
+        return $order->load(['product', 'productionLine', 'palletType', 'shiftItems.shiftState']);
     }
 
     public function index(): AnonymousResourceCollection

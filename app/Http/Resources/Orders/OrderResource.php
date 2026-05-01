@@ -30,7 +30,13 @@ class OrderResource extends JsonResource
             'product'                => ProductResource::make($this->whenLoaded('product')),
             'production_line'        => ProductionLineResource::make($this->whenLoaded('productionLine')),
             'pallet_type'            => PalletTypeResource::make($this->whenLoaded('palletType')),
-            'shift_items'            => $this->whenLoaded('shiftItems', fn () => $this->shiftItems->map(fn ($s) => ['id' => $s->id])),
+            'shift_items'            => $this->whenLoaded('shiftItems', fn () => $this->shiftItems->map(fn ($s) => [
+                'id'         => $s->id,
+                'charge'     => $s->charge,
+                'shift_date' => $s->shift_date?->toDateString(),
+                'state_name' => $s->shiftState?->name,
+                'state_code' => $s->shiftState?->code,
+            ])),
         ];
     }
 }
