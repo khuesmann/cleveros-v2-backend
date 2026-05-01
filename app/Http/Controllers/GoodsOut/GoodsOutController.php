@@ -22,7 +22,9 @@ class GoodsOutController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return GoodsOutResource::collection(
-            GoodsOut::with(['customerAddress', 'status'])->latest()->paginate(25)
+            GoodsOut::with(['customerAddress', 'forwarder', 'htSenderName', 'status', 'products.palletType'])
+                ->latest()
+                ->paginate(25)
         );
     }
 
