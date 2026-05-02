@@ -13,7 +13,7 @@ class CustomerAddressController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return CustomerAddressResource::collection(CustomerAddress::paginate(25));
+        return CustomerAddressResource::collection(CustomerAddress::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse
@@ -25,6 +25,7 @@ class CustomerAddressController extends Controller
             'city'        => 'nullable|string|max:255',
             'postal_code' => 'nullable|string|max:20',
             'country'     => 'nullable|string|max:100',
+            'type'        => 'nullable|in:shipping,delivery',
         ]);
 
         $address = CustomerAddress::create($validated);
@@ -46,6 +47,7 @@ class CustomerAddressController extends Controller
             'city'        => 'nullable|string|max:255',
             'postal_code' => 'nullable|string|max:20',
             'country'     => 'nullable|string|max:100',
+            'type'        => 'nullable|in:shipping,delivery',
         ]);
 
         $customerAddress->update($validated);

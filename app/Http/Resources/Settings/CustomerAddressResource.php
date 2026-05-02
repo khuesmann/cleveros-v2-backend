@@ -16,6 +16,7 @@ class CustomerAddressResource extends JsonResource
             'city'        => $this->city,
             'postal_code' => $this->postal_code,
             'country'     => $this->country,
+            'type'        => $this->type,
         ];
     }
 }
