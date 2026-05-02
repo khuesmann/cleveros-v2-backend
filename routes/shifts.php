@@ -7,9 +7,11 @@ use App\Http\Controllers\Shifts\ShiftItemBrineController;
 use App\Http\Controllers\Shifts\ShiftItemPackagingController;
 use App\Http\Controllers\Shifts\ShiftEmployeeController;
 use App\Http\Controllers\Shifts\ShiftItemSemiFinishedProductMixtureController;
+use App\Http\Controllers\Shifts\ShiftTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')->group(function () {
+    Route::get('/types',                [ShiftTypeController::class, 'index']);
     Route::get('/',                     [ShiftItemController::class, 'index']);
     Route::post('/',                    [ShiftItemController::class, 'store']);
     Route::get('/{shiftItem}',          [ShiftItemController::class, 'show']);

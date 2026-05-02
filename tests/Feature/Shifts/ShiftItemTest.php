@@ -173,4 +173,11 @@ class ShiftItemTest extends TestCase
         $orderState = $this->tenant->run(fn () => Order::find($this->orderId)->current_order_state);
         $this->assertEquals(3, $orderState);
     }
+
+    public function test_can_list_shift_types(): void
+    {
+        $this->asManager()->getJson('/api/shifts/types')
+            ->assertStatus(200)
+            ->assertJsonStructure(['data' => [['id', 'code', 'name', 'start_time', 'end_time', 'break_minutes']]]);
+    }
 }
