@@ -26,22 +26,30 @@ class GoodsInArticleTraceController extends Controller
             ->distinct()
             ->get();
 
-        $orders = $orderRows->map(function ($row) {
-            $goodsOuts = DB::table('goods_out_products as gop')
+        $productIds = $orderRows->pluck('product_id')->unique()->values();
+
+        // goods_out_products has no order_id FK — we retrieve all shipments of each
+        // product, which over-includes but is the safe/conservative choice for recall.
+        $goodsOutsByProduct = $productIds->isNotEmpty()
+            ? DB::table('goods_out_products as gop')
                 ->join('goods_outs as go', 'go.id', '=', 'gop.goods_out_id')
                 ->join('customer_addresses as ca', 'ca.id', '=', 'go.customer_address_id')
                 ->join('customers as c', 'c.id', '=', 'ca.customer_id')
-                ->where('gop.saleable_type', 'App\Models\Product')
-                ->where('gop.saleable_id', $row->product_id)
-                ->select('go.id as goods_out_id', 'go.delivery_at', 'c.name as customer')
+                ->where('gop.saleable_type', \App\Models\Product::class)
+                ->whereIn('gop.saleable_id', $productIds)
+                ->select('gop.saleable_id as product_id', 'go.id as goods_out_id', 'go.delivery_at', 'c.name as customer')
                 ->distinct()
                 ->get()
+                ->groupBy('product_id')
+            : collect();
+
+        $orders = $orderRows->map(function ($row) use ($goodsOutsByProduct) {
+            $goodsOuts = ($goodsOutsByProduct->get($row->product_id) ?? collect())
                 ->map(fn ($g) => [
                     'goods_out_id' => $g->goods_out_id,
-                    'delivery_at'  => $g->delivery_at,
+                    'delivery_at'  => $g->delivery_at ? substr($g->delivery_at, 0, 10) : null,
                     'customer'     => $g->customer,
-                ])
-                ->values();
+                ])->values();
 
             return [
                 'order_id'     => $row->order_id,
@@ -54,7 +62,7 @@ class GoodsInArticleTraceController extends Controller
 
         $warehouseRow = DB::table('warehouse_items as wi')
             ->leftJoin('warehouse_slots as ws', 'ws.id', '=', 'wi.warehouse_slot_id')
-            ->where('wi.item_type', 'App\Models\GoodsInArticle')
+            ->where('wi.item_type', \App\Models\GoodsInArticle::class)
             ->where('wi.item_id', $goodsInArticle->id)
             ->select('wi.amount', 'wi.reserved', 'wi.blocked', 'ws.code as slot')
             ->first();
