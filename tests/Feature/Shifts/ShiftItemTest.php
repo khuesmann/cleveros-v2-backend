@@ -180,4 +180,19 @@ class ShiftItemTest extends TestCase
             ->assertStatus(200)
             ->assertJsonStructure(['data' => [['id', 'code', 'name', 'start_time', 'end_time', 'break_minutes']]]);
     }
+
+    public function test_store_accepts_amount_and_mhd(): void
+    {
+        $this->asManager()->postJson('/api/shifts', [
+            'order_id'     => $this->orderId,
+            'shift_type_id'=> $this->shiftTypeId,
+            'shift_date'   => '2026-05-05',
+            'amount'       => 75.0,
+            'mhd'          => '2026-05-20',
+            'charge'       => '19/1-1/2026',
+            'planned_quantity_kg' => 450.0,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.amount', 75.0)
+          ->assertJsonPath('data.mhd', '2026-05-20');
+    }
 }
