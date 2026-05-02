@@ -202,7 +202,8 @@ class ShiftSubResourceTest extends TestCase
           ->assertJsonPath('data.amount', 30.0)
           ->assertJsonCount(1, 'data.entries')
           ->assertJsonPath('data.entries.0.article_name_id', $this->articleNameId)
-          ->assertJsonPath('data.entries.0.planned_amount_per_mixture', 5.0);
+          ->assertJsonPath('data.entries.0.planned_amount_per_mixture', 5.0)
+          ->assertJsonPath('data.entries.0.is_auto_generated', true);
     }
 
     public function test_can_create_fruit_with_no_recipe_articles(): void
@@ -226,6 +227,7 @@ class ShiftSubResourceTest extends TestCase
                 'article_name_id'            => $this->articleNameId,
                 'supplier_id'                => null,
                 'planned_amount_per_mixture' => 5.0,
+                'is_auto_generated'          => true,
             ]);
             return $fruit->id;
         });

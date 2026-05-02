@@ -35,6 +35,7 @@ class ShiftItemFruitController extends Controller
                 'article_name_id'            => $ra->article_name_id,
                 'supplier_id'                => $ra->supplier_id,
                 'planned_amount_per_mixture' => $ra->planned_amount_units,
+                'is_auto_generated'          => true,
             ]);
         }
 

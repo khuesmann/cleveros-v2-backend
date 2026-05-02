@@ -15,6 +15,7 @@ class ShiftItemFruitEntryResource extends JsonResource
             'article_name_id'           => $this->article_name_id,
             'supplier_id'               => $this->supplier_id,
             'planned_amount_per_mixture'=> $this->planned_amount_per_mixture,
+            'is_auto_generated'         => $this->is_auto_generated,
         ];
     }
 }
