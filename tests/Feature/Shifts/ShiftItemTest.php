@@ -113,7 +113,7 @@ class ShiftItemTest extends TestCase
         $this->asManager()->patchJson("/api/shifts/{$id}", [
             'shift_date' => '2026-05-02',
             'charge'     => 'CH-001',
-            'amount'     => 120.5,
+            'amount'     => 75.0,
             'waste_mixture' => 2.0,
         ])->assertStatus(200)
           ->assertJsonPath('data.charge', 'CH-001');

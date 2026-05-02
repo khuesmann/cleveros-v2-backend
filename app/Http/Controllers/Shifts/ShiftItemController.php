@@ -39,7 +39,7 @@ class ShiftItemController extends Controller
             'shift_type_id'         => 'required|integer|exists:shift_types,id',
             'shift_date'            => 'required|date',
             'charge'                => 'nullable|string|max:100',
-            'amount'                => 'nullable|numeric|min:0',
+            'amount'                => 'nullable|numeric|min:0|max:100',
             'mhd'                   => 'nullable|date',
             'planned_quantity_units'=> 'nullable|integer|min:0',
             'planned_quantity_kg'   => 'nullable|numeric|min:0',
@@ -62,7 +62,7 @@ class ShiftItemController extends Controller
         $validated = $request->validate([
             'shift_date'            => 'sometimes|date',
             'charge'                => 'nullable|string|max:100',
-            'amount'                => 'nullable|numeric|min:0',
+            'amount'                => 'nullable|numeric|min:0|max:100',
             'mhd'                   => 'nullable|date',
             'planned_quantity_units'=> 'nullable|integer|min:0',
             'planned_quantity_kg'   => 'nullable|numeric|min:0',
