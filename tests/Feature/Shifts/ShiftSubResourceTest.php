@@ -370,30 +370,51 @@ class ShiftSubResourceTest extends TestCase
 
     // --- Semi-Finished Mixtures ---
 
-    public function test_can_create_semi_finished_mixture(): void
+    public function test_can_create_semi_finished_mixture_auto_populates_from_recipe(): void
     {
+        $this->tenant->run(function () {
+            RecipeProduct::create([
+                'recipe_id'            => $this->recipeId,
+                'product_id'           => $this->productId,
+                'planned_amount_units' => 40.0,
+            ]);
+        });
+
         $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/semi-finished-mixtures", [
-            'amount'  => 40.0,
-            'entries' => [
-                ['product_id' => $this->productId, 'amount' => 40.0],
-            ],
+            'amount' => 40.0,
         ])->assertStatus(201)
           ->assertJsonPath('data.amount', 40.0)
-          ->assertJsonCount(1, 'data.entries');
+          ->assertJsonCount(1, 'data.entries')
+          ->assertJsonPath('data.entries.0.product_id', $this->productId)
+          ->assertJsonPath('data.entries.0.amount', 40.0);
     }
 
-    public function test_can_update_semi_finished_mixture(): void
+    public function test_can_create_semi_finished_mixture_with_no_recipe_products(): void
     {
-        $sfId = $this->tenant->run(fn () => \App\Models\ShiftItemSemiFinishedProductMixture::create([
-            'shift_item_id' => $this->shiftItemId,
-            'amount'        => 20.0,
-        ])->id);
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/semi-finished-mixtures", [
+            'amount' => 40.0,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.amount', 40.0)
+          ->assertJsonCount(0, 'data.entries');
+    }
+
+    public function test_can_update_semi_finished_mixture_amount_only(): void
+    {
+        $sfId = $this->tenant->run(function () {
+            $sfMixture = \App\Models\ShiftItemSemiFinishedProductMixture::create([
+                'shift_item_id' => $this->shiftItemId,
+                'amount'        => 20.0,
+            ]);
+            \App\Models\ShiftItemSemiFinishedProductMixtureEntry::create([
+                'shift_item_semi_finished_product_mixture_id' => $sfMixture->id,
+                'product_id' => $this->productId,
+                'amount'     => 20.0,
+            ]);
+            return $sfMixture->id;
+        });
 
         $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/semi-finished-mixtures/{$sfId}", [
-            'amount'  => 35.0,
-            'entries' => [
-                ['product_id' => $this->productId, 'amount' => 35.0],
-            ],
+            'amount' => 35.0,
         ])->assertStatus(200)
           ->assertJsonPath('data.amount', 35.0)
           ->assertJsonCount(1, 'data.entries');
