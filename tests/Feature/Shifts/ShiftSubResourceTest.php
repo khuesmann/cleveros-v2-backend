@@ -183,29 +183,58 @@ class ShiftSubResourceTest extends TestCase
 
     // --- Fruits ---
 
-    public function test_can_create_fruit_with_entries(): void
+    public function test_can_create_fruit_auto_populates_entries_from_recipe(): void
     {
+        $this->tenant->run(function () {
+            RecipeArticle::create([
+                'recipe_id'            => $this->recipeId,
+                'article_name_id'      => $this->articleNameId,
+                'supplier_id'          => $this->supplierId,
+                'usage_type'           => 'fruit',
+                'sort_number'          => 0,
+                'planned_amount_units' => 5.0,
+            ]);
+        });
+
         $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/fruits", [
-            'amount'  => 25.0,
-            'entries' => [
-                ['article_name_id' => $this->articleNameId, 'supplier_id' => $this->supplierId, 'planned_amount_per_mixture' => 5.0],
-            ],
+            'amount' => 30.0,
         ])->assertStatus(201)
-          ->assertJsonCount(1, 'data.entries');
+          ->assertJsonPath('data.amount', 30.0)
+          ->assertJsonCount(1, 'data.entries')
+          ->assertJsonPath('data.entries.0.article_name_id', $this->articleNameId)
+          ->assertJsonPath('data.entries.0.planned_amount_per_mixture', 5.0);
     }
 
-    public function test_can_update_fruit_replaces_entries(): void
+    public function test_can_create_fruit_with_no_recipe_articles(): void
     {
-        $fruitId = $this->tenant->run(fn () => ShiftItemFruit::create([
-            'shift_item_id' => $this->shiftItemId,
-            'amount'        => 10.0,
-        ])->id);
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/fruits", [
+            'amount' => 30.0,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.amount', 30.0)
+          ->assertJsonCount(0, 'data.entries');
+    }
+
+    public function test_can_update_fruit_amount_only(): void
+    {
+        $fruitId = $this->tenant->run(function () {
+            $fruit = ShiftItemFruit::create([
+                'shift_item_id' => $this->shiftItemId,
+                'amount'        => 10.0,
+            ]);
+            \App\Models\ShiftItemFruitEntry::create([
+                'shift_item_fruit_id'        => $fruit->id,
+                'article_name_id'            => $this->articleNameId,
+                'supplier_id'                => null,
+                'planned_amount_per_mixture' => 5.0,
+            ]);
+            return $fruit->id;
+        });
 
         $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/fruits/{$fruitId}", [
-            'amount'  => 15.0,
-            'entries' => [],
+            'amount' => 45.0,
         ])->assertStatus(200)
-          ->assertJsonPath('data.amount', 15.0);
+          ->assertJsonPath('data.amount', 45.0)
+          ->assertJsonCount(1, 'data.entries');
     }
 
     public function test_can_delete_fruit(): void
