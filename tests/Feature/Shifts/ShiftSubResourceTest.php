@@ -13,6 +13,8 @@ use App\Models\EmployeePosition;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Recipe;
+use App\Models\RecipeArticle;
+use App\Models\RecipeProduct;
 use App\Models\Role;
 use App\Models\ShiftItem;
 use App\Models\ShiftItemMixture;
@@ -43,6 +45,7 @@ class ShiftSubResourceTest extends TestCase
     private int $employeeId;
     private int $workStepId;
     private int $productId;
+    private int $recipeId;
 
     protected function setUp(): void
     {
@@ -99,6 +102,7 @@ class ShiftSubResourceTest extends TestCase
             $this->employeeId    = $employee->id;
             $this->workStepId    = $workStep->id;
             $this->productId     = $product->id;
+            $this->recipeId      = $recipe->id;
         });
     }
 
@@ -110,34 +114,49 @@ class ShiftSubResourceTest extends TestCase
 
     // --- Mixtures ---
 
-    public function test_can_create_mixture_with_entries(): void
+    public function test_can_create_mixture_auto_populates_entries_from_recipe(): void
     {
+        $this->tenant->run(function () {
+            RecipeArticle::create([
+                'recipe_id'            => $this->recipeId,
+                'article_name_id'      => $this->articleNameId,
+                'supplier_id'          => $this->supplierId,
+                'usage_type'           => 'mixture',
+                'sort_number'          => 0,
+                'planned_amount_units' => 10.5,
+            ]);
+        });
+
         $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/mixtures", [
-            'amount'  => 50.0,
-            'user_id' => null,
-            'entries' => [
-                ['article_name_id' => $this->articleNameId, 'supplier_id' => $this->supplierId, 'planned_amount_per_mixture' => 10.5, 'is_auto_generated' => false],
-            ],
+            'amount' => 50.0,
         ])->assertStatus(201)
           ->assertJsonPath('data.amount', 50.0)
-          ->assertJsonCount(1, 'data.entries');
+          ->assertJsonCount(1, 'data.entries')
+          ->assertJsonPath('data.entries.0.article_name_id', $this->articleNameId)
+          ->assertJsonPath('data.entries.0.planned_amount_per_mixture', 10.5)
+          ->assertJsonPath('data.entries.0.is_auto_generated', true);
     }
 
-    public function test_can_update_mixture_replaces_entries(): void
+    public function test_can_create_mixture_with_no_recipe_articles(): void
+    {
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/mixtures", [
+            'amount' => 50.0,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.amount', 50.0)
+          ->assertJsonCount(0, 'data.entries');
+    }
+
+    public function test_can_update_mixture_amount_only(): void
     {
         $mixtureId = $this->tenant->run(fn () => ShiftItemMixture::create([
             'shift_item_id' => $this->shiftItemId,
-            'amount'        => 30.0,
+            'amount'        => 10.0,
         ])->id);
 
         $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/mixtures/{$mixtureId}", [
-            'amount'  => 60.0,
-            'entries' => [
-                ['article_name_id' => $this->articleNameId, 'supplier_id' => null, 'planned_amount_per_mixture' => 20.0, 'is_auto_generated' => true],
-            ],
+            'amount' => 75.0,
         ])->assertStatus(200)
-          ->assertJsonPath('data.amount', 60.0)
-          ->assertJsonCount(1, 'data.entries');
+          ->assertJsonPath('data.amount', 75.0);
     }
 
     public function test_can_delete_mixture(): void

@@ -12,30 +12,11 @@ use Illuminate\Http\Request;
 
 class ShiftItemMixtureController extends Controller
 {
-    private function syncEntries(ShiftItemMixture $mixture, array $entries): void
-    {
-        $mixture->entries()->delete();
-        foreach ($entries as $entry) {
-            ShiftItemMixtureEntry::create([
-                'shift_item_mixture_id'     => $mixture->id,
-                'article_name_id'           => $entry['article_name_id'],
-                'supplier_id'               => $entry['supplier_id'] ?? null,
-                'planned_amount_per_mixture'=> $entry['planned_amount_per_mixture'],
-                'is_auto_generated'         => $entry['is_auto_generated'] ?? false,
-            ]);
-        }
-    }
-
     public function store(Request $request, ShiftItem $shiftItem): JsonResponse
     {
         $validated = $request->validate([
-            'amount'                               => 'required|numeric|min:0',
-            'user_id'                              => 'nullable|integer|exists:users,id',
-            'entries'                              => 'required|array',
-            'entries.*.article_name_id'            => 'required|integer|exists:article_names,id',
-            'entries.*.supplier_id'                => 'nullable|integer|exists:suppliers,id',
-            'entries.*.planned_amount_per_mixture' => 'required|numeric|min:0',
-            'entries.*.is_auto_generated'          => 'nullable|boolean',
+            'amount'  => 'required|numeric|min:0',
+            'user_id' => 'nullable|integer|exists:users,id',
         ]);
 
         $mixture = ShiftItemMixture::create([
@@ -43,7 +24,20 @@ class ShiftItemMixtureController extends Controller
             'user_id'       => $validated['user_id'] ?? null,
             'amount'        => $validated['amount'],
         ]);
-        $this->syncEntries($mixture, $validated['entries']);
+
+        $shiftItem->load('order.product.recipe.recipeArticles');
+        $recipeArticles = $shiftItem->order?->product?->recipe?->recipeArticles
+            ->where('usage_type', 'mixture') ?? collect();
+
+        foreach ($recipeArticles as $ra) {
+            ShiftItemMixtureEntry::create([
+                'shift_item_mixture_id'      => $mixture->id,
+                'article_name_id'            => $ra->article_name_id,
+                'supplier_id'                => $ra->supplier_id,
+                'planned_amount_per_mixture' => $ra->planned_amount_units,
+                'is_auto_generated'          => true,
+            ]);
+        }
 
         return response()->json(['data' => new ShiftItemMixtureResource($mixture->load('entries'))], 201);
     }
@@ -53,20 +47,14 @@ class ShiftItemMixtureController extends Controller
         abort_if($shiftItemMixture->shift_item_id !== $shiftItem->id, 404);
 
         $validated = $request->validate([
-            'amount'                               => 'required|numeric|min:0',
-            'user_id'                              => 'nullable|integer|exists:users,id',
-            'entries'                              => 'required|array',
-            'entries.*.article_name_id'            => 'required|integer|exists:article_names,id',
-            'entries.*.supplier_id'                => 'nullable|integer|exists:suppliers,id',
-            'entries.*.planned_amount_per_mixture' => 'required|numeric|min:0',
-            'entries.*.is_auto_generated'          => 'nullable|boolean',
+            'amount'  => 'required|numeric|min:0',
+            'user_id' => 'nullable|integer|exists:users,id',
         ]);
 
         $shiftItemMixture->update([
             'amount'  => $validated['amount'],
             'user_id' => array_key_exists('user_id', $validated) ? $validated['user_id'] : $shiftItemMixture->user_id,
         ]);
-        $this->syncEntries($shiftItemMixture, $validated['entries']);
 
         return response()->json(['data' => new ShiftItemMixtureResource($shiftItemMixture->load('entries'))]);
     }
