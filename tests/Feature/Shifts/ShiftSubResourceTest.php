@@ -148,15 +148,26 @@ class ShiftSubResourceTest extends TestCase
 
     public function test_can_update_mixture_amount_only(): void
     {
-        $mixtureId = $this->tenant->run(fn () => ShiftItemMixture::create([
-            'shift_item_id' => $this->shiftItemId,
-            'amount'        => 10.0,
-        ])->id);
+        $mixtureId = $this->tenant->run(function () {
+            $mixture = ShiftItemMixture::create([
+                'shift_item_id' => $this->shiftItemId,
+                'amount'        => 10.0,
+            ]);
+            \App\Models\ShiftItemMixtureEntry::create([
+                'shift_item_mixture_id'      => $mixture->id,
+                'article_name_id'            => $this->articleNameId,
+                'supplier_id'                => null,
+                'planned_amount_per_mixture' => 5.0,
+                'is_auto_generated'          => true,
+            ]);
+            return $mixture->id;
+        });
 
         $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/mixtures/{$mixtureId}", [
             'amount' => 75.0,
         ])->assertStatus(200)
-          ->assertJsonPath('data.amount', 75.0);
+          ->assertJsonPath('data.amount', 75.0)
+          ->assertJsonCount(1, 'data.entries');
     }
 
     public function test_can_delete_mixture(): void
