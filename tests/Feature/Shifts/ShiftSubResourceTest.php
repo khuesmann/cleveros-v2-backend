@@ -417,7 +417,8 @@ class ShiftSubResourceTest extends TestCase
             'amount' => 35.0,
         ])->assertStatus(200)
           ->assertJsonPath('data.amount', 35.0)
-          ->assertJsonCount(1, 'data.entries');
+          ->assertJsonCount(1, 'data.entries')
+          ->assertJsonPath('data.entries.0.amount', 20.0);
     }
 
     public function test_can_delete_semi_finished_mixture(): void

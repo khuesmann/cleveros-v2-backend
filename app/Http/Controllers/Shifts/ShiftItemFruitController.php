@@ -9,6 +9,7 @@ use App\Models\ShiftItemFruit;
 use App\Models\ShiftItemFruitEntry;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ShiftItemFruitController extends Controller
 {
@@ -19,25 +20,29 @@ class ShiftItemFruitController extends Controller
             'user_id' => 'nullable|integer|exists:users,id',
         ]);
 
-        $fruit = ShiftItemFruit::create([
-            'shift_item_id' => $shiftItem->id,
-            'user_id'       => $validated['user_id'] ?? null,
-            'amount'        => $validated['amount'],
-        ]);
-
-        $shiftItem->load('order.product.recipe.recipeArticles');
-        $recipeArticles = $shiftItem->order?->product?->recipe?->recipeArticles
-            ->where('usage_type', 'fruit') ?? collect();
-
-        foreach ($recipeArticles as $ra) {
-            ShiftItemFruitEntry::create([
-                'shift_item_fruit_id'        => $fruit->id,
-                'article_name_id'            => $ra->article_name_id,
-                'supplier_id'                => $ra->supplier_id,
-                'planned_amount_per_mixture' => $ra->planned_amount_units,
-                'is_auto_generated'          => true,
+        $fruit = DB::transaction(function () use ($validated, $shiftItem) {
+            $fruit = ShiftItemFruit::create([
+                'shift_item_id' => $shiftItem->id,
+                'user_id'       => $validated['user_id'] ?? null,
+                'amount'        => $validated['amount'],
             ]);
-        }
+
+            $shiftItem->load('order.product.recipe.recipeArticles');
+            $recipeArticles = $shiftItem->order?->product?->recipe?->recipeArticles
+                ->where('usage_type', 'fruit') ?? collect();
+
+            foreach ($recipeArticles as $ra) {
+                ShiftItemFruitEntry::create([
+                    'shift_item_fruit_id'        => $fruit->id,
+                    'article_name_id'            => $ra->article_name_id,
+                    'supplier_id'                => $ra->supplier_id,
+                    'planned_amount_per_mixture' => $ra->planned_amount_units,
+                    'is_auto_generated'          => true,
+                ]);
+            }
+
+            return $fruit;
+        });
 
         return response()->json(['data' => new ShiftItemFruitResource($fruit->load('entries'))], 201);
     }
