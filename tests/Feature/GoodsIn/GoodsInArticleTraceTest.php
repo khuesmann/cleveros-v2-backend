@@ -182,13 +182,17 @@ class GoodsInArticleTraceTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('data.article_name', 'Strawberry Puree')
+            ->assertJsonPath('data.article_number', 'ART-001')
+            ->assertJsonPath('data.weight_unit', 'kg')
             ->assertJsonPath('data.lot_number', 'LOT-001')
             ->assertJsonPath('data.warehouse', null)
             ->assertJsonCount(1, 'data.orders')
             ->assertJsonPath('data.orders.0.order_number', 'ORD-2026-001')
             ->assertJsonPath('data.orders.0.product_name', 'Strawberry Yoghurt')
+            ->assertJsonPath('data.orders.0.shift_date', '2026-04-01')
             ->assertJsonCount(1, 'data.orders.0.goods_outs')
-            ->assertJsonPath('data.orders.0.goods_outs.0.customer', 'REWE Berlin');
+            ->assertJsonPath('data.orders.0.goods_outs.0.customer', 'REWE Berlin')
+            ->assertJsonPath('data.orders.0.goods_outs.0.delivery_at', '2026-04-10');
     }
 
     public function test_returns_empty_orders_when_article_not_used_in_production(): void
@@ -228,6 +232,7 @@ class GoodsInArticleTraceTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('data.warehouse.amount', 75.0)
             ->assertJsonPath('data.warehouse.reserved', 10.0)
+            ->assertJsonPath('data.warehouse.blocked', 0.0)
             ->assertJsonPath('data.warehouse.slot', null);
     }
 

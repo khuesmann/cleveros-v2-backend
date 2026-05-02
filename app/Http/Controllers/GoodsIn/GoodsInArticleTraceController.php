@@ -55,7 +55,7 @@ class GoodsInArticleTraceController extends Controller
                 'order_id'     => $row->order_id,
                 'order_number' => $row->order_number,
                 'product_name' => $row->product_name,
-                'shift_date'   => $row->shift_date,
+                'shift_date'   => $row->shift_date ? substr($row->shift_date, 0, 10) : null,
                 'goods_outs'   => $goodsOuts,
             ];
         })->values();
