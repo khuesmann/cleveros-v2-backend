@@ -3,6 +3,7 @@
 namespace App\Http\Resources\Shifts;
 
 use App\Http\Resources\Orders\OrderResource;
+use App\Http\Resources\Shifts\ShiftItemStoredProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,6 +35,7 @@ class ShiftItemResource extends JsonResource
             'packagings'             => ShiftItemPackagingResource::collection($this->whenLoaded('packagings')),
             'employees'              => ShiftEmployeeResource::collection($this->whenLoaded('employees')),
             'sf_mixtures'            => ShiftItemSemiFinishedProductMixtureResource::collection($this->whenLoaded('sfMixtures')),
+            'stored_products'        => ShiftItemStoredProductResource::collection($this->whenLoaded('storedProducts')),
         ];
     }
 }
