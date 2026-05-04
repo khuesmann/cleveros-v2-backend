@@ -31,7 +31,7 @@ class ShiftItemStoredProductController extends Controller
                 'shift_item_id' => $storedProduct->shift_item_id,
                 'pallets'       => $storedProduct->pallets,
                 'pallet_type'   => $storedProduct->palletType?->name,
-                'product_name'  => $storedProduct->shiftItem->order->product->name ?? null,
+                'product_name'  => $storedProduct->shiftItem?->order?->product?->name,
             ],
         ]);
     }
@@ -86,7 +86,7 @@ class ShiftItemStoredProductController extends Controller
 
         $validated = $request->validate([
             'slots'   => 'required|array',
-            'slots.*' => 'integer|exists:warehouse_slots,id',
+            'slots.*' => 'integer|distinct|exists:warehouse_slots,id',
         ]);
 
         if (count($validated['slots']) !== $storedProduct->pallets) {
