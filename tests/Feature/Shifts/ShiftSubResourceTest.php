@@ -651,4 +651,30 @@ class ShiftSubResourceTest extends TestCase
             ->assertJsonPath('data.stored_products.0.kg_per_unit', 0.5)
             ->assertJsonPath('data.stored_products.0.products_per_pallet', 20);
     }
+
+    public function test_shallow_get_stored_product_returns_correct_shape(): void
+    {
+        $spId = $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 30,
+            'kg_per_unit'         => 1.5,
+            'products_per_pallet' => 10,
+            'pallets'             => 3,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->id);
+
+        $this->asWorker()->getJson("/api/shifts/stored-products/{$spId}")
+            ->assertStatus(200)
+            ->assertJsonStructure(['data' => ['id', 'shift_item_id', 'pallets', 'pallet_type', 'product_name']])
+            ->assertJsonPath('data.id', $spId)
+            ->assertJsonPath('data.shift_item_id', $this->shiftItemId)
+            ->assertJsonPath('data.pallets', 3)
+            ->assertJsonPath('data.pallet_type', 'Euro');
+    }
+
+    public function test_shallow_get_stored_product_returns_404_for_unknown_id(): void
+    {
+        $this->asWorker()->getJson('/api/shifts/stored-products/9999999')
+            ->assertStatus(404);
+    }
 }

@@ -13,6 +13,7 @@ class ShiftItemStoredProduct extends Model
         'products_per_pallet', 'pallets', 'pallet_type_id',
     ];
 
+    // Always eager-load 'warehouseItems' before serializing to avoid N+1 from the warehoused accessor.
     protected $appends = ['warehoused'];
 
     protected $casts = [

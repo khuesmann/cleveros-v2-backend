@@ -21,6 +21,7 @@ class ShiftItemStoredProductController extends Controller
         'pallet_type_id'      => 'required|integer|exists:pallet_types,id',
     ];
 
+    // Intentionally minimal payload for the warehouse assignment page — not the full resource.
     public function show(ShiftItemStoredProduct $storedProduct): JsonResponse
     {
         $storedProduct->load(['palletType', 'shiftItem.order.product']);
