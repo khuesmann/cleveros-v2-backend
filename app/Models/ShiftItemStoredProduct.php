@@ -15,6 +15,10 @@ class ShiftItemStoredProduct extends Model
 
     protected $appends = ['warehoused'];
 
+    protected $casts = [
+        'kg_per_unit' => 'decimal:3',
+    ];
+
     public function shiftItem(): BelongsTo
     {
         return $this->belongsTo(ShiftItem::class, 'shift_item_id');
