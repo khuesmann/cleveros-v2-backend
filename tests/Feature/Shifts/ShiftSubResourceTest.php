@@ -25,8 +25,15 @@ use App\Models\ShiftItemSemiFinishedProductMixture;
 use App\Models\ShiftEmployee;
 use App\Models\ShiftState;
 use App\Models\ShiftType;
+use App\Models\ShiftItemStoredProduct;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Models\Warehouse;
+use App\Models\WarehouseColumn;
+use App\Models\WarehouseItem;
+use App\Models\WarehouseRow;
+use App\Models\WarehouseSlot;
+use App\Models\PalletType;
 use App\Models\WorkStep;
 use App\Models\WorkStepType;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -46,6 +53,9 @@ class ShiftSubResourceTest extends TestCase
     private int $workStepId;
     private int $productId;
     private int $recipeId;
+    private int $palletTypeId;
+    private int $slotId1;
+    private int $slotId2;
 
     protected function setUp(): void
     {
@@ -103,6 +113,16 @@ class ShiftSubResourceTest extends TestCase
             $this->workStepId    = $workStep->id;
             $this->productId     = $product->id;
             $this->recipeId      = $recipe->id;
+
+            $palletType = PalletType::create(['name' => 'Euro', 'is_mixable' => false]);
+            $this->palletTypeId = $palletType->id;
+
+            $warehouse = Warehouse::create(['name' => 'Main', 'slug' => 'main', 'sort_number' => 1, 'is_external' => false]);
+            $row       = WarehouseRow::create(['warehouse_id' => $warehouse->id, 'name' => 'A', 'sort_number' => 1000]);
+            $col1      = WarehouseColumn::create(['warehouse_row_id' => $row->id, 'name' => 'C1', 'sort_number' => 1001]);
+            $col2      = WarehouseColumn::create(['warehouse_row_id' => $row->id, 'name' => 'C2', 'sort_number' => 1002]);
+            $this->slotId1 = WarehouseSlot::create(['warehouse_column_id' => $col1->id, 'name' => 'A1', 'code' => 'A1'])->id;
+            $this->slotId2 = WarehouseSlot::create(['warehouse_column_id' => $col2->id, 'name' => 'A2', 'code' => 'A2'])->id;
         });
     }
 
@@ -430,5 +450,183 @@ class ShiftSubResourceTest extends TestCase
 
         $this->asWorker()->deleteJson("/api/shifts/{$this->shiftItemId}/semi-finished-mixtures/{$sfId}")
             ->assertStatus(204);
+    }
+
+    // --- Stored Products ---
+
+    public function test_can_create_stored_product(): void
+    {
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/stored-products", [
+            'units'               => 100,
+            'kg_per_unit'         => 0.5,
+            'products_per_pallet' => 20,
+            'pallets'             => 5,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.units', 100)
+          ->assertJsonPath('data.pallets', 5)
+          ->assertJsonPath('data.warehoused', false)
+          ->assertJsonPath('data.pallet_type', 'Euro');
+    }
+
+    public function test_stored_product_requires_valid_pallet_type(): void
+    {
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/stored-products", [
+            'units'               => 100,
+            'kg_per_unit'         => 0.5,
+            'products_per_pallet' => 20,
+            'pallets'             => 5,
+            'pallet_type_id'      => 9999,
+        ])->assertStatus(422);
+    }
+
+    public function test_can_update_stored_product(): void
+    {
+        $spId = $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 50,
+            'kg_per_unit'         => 1.0,
+            'products_per_pallet' => 10,
+            'pallets'             => 5,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->id);
+
+        $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}", [
+            'units'               => 80,
+            'kg_per_unit'         => 0.75,
+            'products_per_pallet' => 20,
+            'pallets'             => 4,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->assertStatus(200)
+          ->assertJsonPath('data.units', 80)
+          ->assertJsonPath('data.pallets', 4);
+    }
+
+    public function test_cannot_update_warehoused_stored_product(): void
+    {
+        [$spId] = $this->tenant->run(function () {
+            $sp = ShiftItemStoredProduct::create([
+                'shift_item_id'       => $this->shiftItemId,
+                'units'               => 20,
+                'kg_per_unit'         => 1.0,
+                'products_per_pallet' => 10,
+                'pallets'             => 1,
+                'pallet_type_id'      => $this->palletTypeId,
+            ]);
+            WarehouseItem::create([
+                'warehouse_slot_id' => $this->slotId1,
+                'item_type'         => ShiftItemStoredProduct::class,
+                'item_id'           => $sp->id,
+                'amount'            => 10,
+            ]);
+            return [$sp->id];
+        });
+
+        $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}", [
+            'units'               => 30,
+            'kg_per_unit'         => 1.0,
+            'products_per_pallet' => 10,
+            'pallets'             => 1,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->assertStatus(422);
+    }
+
+    public function test_can_delete_stored_product(): void
+    {
+        $spId = $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 20,
+            'kg_per_unit'         => 1.0,
+            'products_per_pallet' => 10,
+            'pallets'             => 1,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->id);
+
+        $this->asWorker()->deleteJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}")
+            ->assertStatus(204);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseMissing('shift_item_stored_products', ['id' => $spId])
+        );
+    }
+
+    public function test_cannot_delete_warehoused_stored_product(): void
+    {
+        [$spId] = $this->tenant->run(function () {
+            $sp = ShiftItemStoredProduct::create([
+                'shift_item_id'       => $this->shiftItemId,
+                'units'               => 20,
+                'kg_per_unit'         => 1.0,
+                'products_per_pallet' => 10,
+                'pallets'             => 1,
+                'pallet_type_id'      => $this->palletTypeId,
+            ]);
+            WarehouseItem::create([
+                'warehouse_slot_id' => $this->slotId1,
+                'item_type'         => ShiftItemStoredProduct::class,
+                'item_id'           => $sp->id,
+                'amount'            => 10,
+            ]);
+            return [$sp->id];
+        });
+
+        $this->asWorker()->deleteJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}")
+            ->assertStatus(422);
+    }
+
+    public function test_can_assign_slots(): void
+    {
+        $spId = $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 40,
+            'kg_per_unit'         => 1.0,
+            'products_per_pallet' => 20,
+            'pallets'             => 2,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->id);
+
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}/assign-slots", [
+            'slots' => [$this->slotId1, $this->slotId2],
+        ])->assertStatus(200)
+          ->assertJsonPath('data.warehoused', true)
+          ->assertJsonCount(2, 'data.warehouse_slots');
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseCount('warehouse_items', 2)
+        );
+    }
+
+    public function test_assign_slots_rejects_wrong_count(): void
+    {
+        $spId = $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 40,
+            'kg_per_unit'         => 1.0,
+            'products_per_pallet' => 20,
+            'pallets'             => 2,
+            'pallet_type_id'      => $this->palletTypeId,
+        ])->id);
+
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}/assign-slots", [
+            'slots' => [$this->slotId1],
+        ])->assertStatus(422);
+    }
+
+    public function test_shift_detail_includes_stored_products(): void
+    {
+        $this->tenant->run(fn () => ShiftItemStoredProduct::create([
+            'shift_item_id'       => $this->shiftItemId,
+            'units'               => 100,
+            'kg_per_unit'         => 0.5,
+            'products_per_pallet' => 20,
+            'pallets'             => 5,
+            'pallet_type_id'      => $this->palletTypeId,
+        ]));
+
+        $this->asWorker()->getJson("/api/shifts/{$this->shiftItemId}")
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'data.stored_products')
+            ->assertJsonPath('data.stored_products.0.units', 100)
+            ->assertJsonPath('data.stored_products.0.warehoused', false);
     }
 }
