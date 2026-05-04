@@ -467,6 +467,14 @@ class ShiftSubResourceTest extends TestCase
           ->assertJsonPath('data.pallets', 5)
           ->assertJsonPath('data.warehoused', false)
           ->assertJsonPath('data.pallet_type', 'Euro');
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseHas('shift_item_stored_products', [
+                'shift_item_id' => $this->shiftItemId,
+                'units'         => 100,
+                'pallets'       => 5,
+            ])
+        );
     }
 
     public function test_stored_product_requires_valid_pallet_type(): void
@@ -500,6 +508,14 @@ class ShiftSubResourceTest extends TestCase
         ])->assertStatus(200)
           ->assertJsonPath('data.units', 80)
           ->assertJsonPath('data.pallets', 4);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseHas('shift_item_stored_products', [
+                'id'     => $spId,
+                'units'  => 80,
+                'pallets' => 4,
+            ])
+        );
     }
 
     public function test_cannot_update_warehoused_stored_product(): void
@@ -517,7 +533,7 @@ class ShiftSubResourceTest extends TestCase
                 'warehouse_slot_id' => $this->slotId1,
                 'item_type'         => ShiftItemStoredProduct::class,
                 'item_id'           => $sp->id,
-                'amount'            => 10,
+                'amount'            => $sp->products_per_pallet,
             ]);
             return [$sp->id];
         });
@@ -565,7 +581,7 @@ class ShiftSubResourceTest extends TestCase
                 'warehouse_slot_id' => $this->slotId1,
                 'item_type'         => ShiftItemStoredProduct::class,
                 'item_id'           => $sp->id,
-                'amount'            => 10,
+                'amount'            => $sp->products_per_pallet,
             ]);
             return [$sp->id];
         });
@@ -610,6 +626,10 @@ class ShiftSubResourceTest extends TestCase
         $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/stored-products/{$spId}/assign-slots", [
             'slots' => [$this->slotId1],
         ])->assertStatus(422);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseCount('warehouse_items', 0)
+        );
     }
 
     public function test_shift_detail_includes_stored_products(): void
@@ -627,6 +647,8 @@ class ShiftSubResourceTest extends TestCase
             ->assertStatus(200)
             ->assertJsonCount(1, 'data.stored_products')
             ->assertJsonPath('data.stored_products.0.units', 100)
-            ->assertJsonPath('data.stored_products.0.warehoused', false);
+            ->assertJsonPath('data.stored_products.0.warehoused', false)
+            ->assertJsonPath('data.stored_products.0.kg_per_unit', 0.5)
+            ->assertJsonPath('data.stored_products.0.products_per_pallet', 20);
     }
 }
