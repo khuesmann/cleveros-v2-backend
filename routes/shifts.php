@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')->group(function () {
     Route::get('/types',                [ShiftTypeController::class, 'index']);
 
-    // Shallow read for warehouse assignment page (must be before /{shiftItem})
+    // Shallow GET used by the warehouse-assignment page — not nested under /{shiftItem}
     Route::get('/stored-products/{storedProduct}', [ShiftItemStoredProductController::class, 'show']);
 
     Route::get('/',                     [ShiftItemController::class, 'index']);
@@ -55,8 +55,8 @@ Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')-
     Route::delete('/{shiftItem}/semi-finished-mixtures/{sfMixture}',    [ShiftItemSemiFinishedProductMixtureController::class, 'destroy']);
 
     // Stored Products
-    Route::post('/{shiftItem}/stored-products',                                          [ShiftItemStoredProductController::class, 'store']);
-    Route::patch('/{shiftItem}/stored-products/{storedProduct}',                         [ShiftItemStoredProductController::class, 'update']);
-    Route::delete('/{shiftItem}/stored-products/{storedProduct}',                        [ShiftItemStoredProductController::class, 'destroy']);
-    Route::post('/{shiftItem}/stored-products/{storedProduct}/assign-slots',             [ShiftItemStoredProductController::class, 'assignSlots']);
+    Route::post('/{shiftItem}/stored-products',                              [ShiftItemStoredProductController::class, 'store']);
+    Route::patch('/{shiftItem}/stored-products/{storedProduct}',             [ShiftItemStoredProductController::class, 'update']);
+    Route::delete('/{shiftItem}/stored-products/{storedProduct}',            [ShiftItemStoredProductController::class, 'destroy']);
+    Route::post('/{shiftItem}/stored-products/{storedProduct}/assign-slots', [ShiftItemStoredProductController::class, 'assignSlots']);
 });
