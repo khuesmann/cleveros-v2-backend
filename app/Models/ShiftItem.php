@@ -35,4 +35,6 @@ class ShiftItem extends Model
     public function packagings(): HasMany { return $this->hasMany(ShiftItemPackaging::class, 'shift_item_id'); }
     public function employees(): HasMany { return $this->hasMany(ShiftEmployee::class, 'shift_item_id'); }
     public function sfMixtures(): HasMany { return $this->hasMany(ShiftItemSemiFinishedProductMixture::class, 'shift_item_id'); }
+    public function storedProducts(): HasMany { return $this->hasMany(ShiftItemStoredProduct::class, 'shift_item_id'); }
 }
+
