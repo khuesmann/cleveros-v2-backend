@@ -26,6 +26,7 @@ use App\Models\ShiftEmployee;
 use App\Models\ShiftState;
 use App\Models\ShiftType;
 use App\Models\ShiftItemStoredProduct;
+use App\Models\ShiftItemWeightControl;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Warehouse;
@@ -676,5 +677,83 @@ class ShiftSubResourceTest extends TestCase
     {
         $this->asWorker()->getJson('/api/shifts/stored-products/9999999')
             ->assertStatus(404);
+    }
+
+    // --- Weight Controls ---
+
+    public function test_can_create_weight_control(): void
+    {
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/weight-controls", [
+            'type' => 'fruits',
+            'kg'   => 12.5,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.type', 'fruits')
+          ->assertJsonPath('data.kg', 12.5);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseHas('shift_item_weight_controls', [
+                'shift_item_id' => $this->shiftItemId,
+                'type'          => 'fruits',
+            ])
+        );
+    }
+
+    public function test_weight_control_requires_valid_type(): void
+    {
+        $this->asWorker()->postJson("/api/shifts/{$this->shiftItemId}/weight-controls", [
+            'type' => 'invalid',
+            'kg'   => 10.0,
+        ])->assertStatus(422);
+    }
+
+    public function test_can_update_weight_control(): void
+    {
+        $wcId = $this->tenant->run(fn () => ShiftItemWeightControl::create([
+            'shift_item_id' => $this->shiftItemId,
+            'type'          => 'mixtures',
+            'kg'            => 5.0,
+        ])->id);
+
+        $this->asWorker()->patchJson("/api/shifts/{$this->shiftItemId}/weight-controls/{$wcId}", [
+            'type' => 'mixtures',
+            'kg'   => 8.75,
+        ])->assertStatus(200)
+          ->assertJsonPath('data.kg', 8.75);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseHas('shift_item_weight_controls', ['id' => $wcId, 'kg' => 8.75])
+        );
+    }
+
+    public function test_can_delete_weight_control(): void
+    {
+        $wcId = $this->tenant->run(fn () => ShiftItemWeightControl::create([
+            'shift_item_id' => $this->shiftItemId,
+            'type'          => 'fruits',
+            'kg'            => 3.0,
+        ])->id);
+
+        $this->asWorker()->deleteJson("/api/shifts/{$this->shiftItemId}/weight-controls/{$wcId}")
+            ->assertStatus(204);
+
+        $this->tenant->run(fn () =>
+            $this->assertDatabaseMissing('shift_item_weight_controls', ['id' => $wcId])
+        );
+    }
+
+    public function test_shift_detail_includes_weight_controls(): void
+    {
+        $this->tenant->run(function () {
+            ShiftItemWeightControl::create(['shift_item_id' => $this->shiftItemId, 'type' => 'fruits',   'kg' => 10.0]);
+            ShiftItemWeightControl::create(['shift_item_id' => $this->shiftItemId, 'type' => 'mixtures', 'kg' => 20.5]);
+        });
+
+        $this->asWorker()->getJson("/api/shifts/{$this->shiftItemId}")
+            ->assertStatus(200)
+            ->assertJsonCount(2, 'data.weight_controls')
+            ->assertJsonPath('data.weight_controls.0.type', 'fruits')
+            ->assertJsonPath('data.weight_controls.0.kg', 10.0)
+            ->assertJsonPath('data.weight_controls.1.type', 'mixtures')
+            ->assertJsonPath('data.weight_controls.1.kg', 20.5);
     }
 }
