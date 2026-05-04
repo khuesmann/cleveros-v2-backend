@@ -1,58 +1,158 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clever OS v2
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> Multi-tenant ERP for food manufacturing — from raw material intake to shipment, with HACCP compliance built in.
 
-## About Laravel
+Clever OS v2 is a ground-up rewrite of a legacy Laravel 5 / Vue 2 system. It handles the full production lifecycle across isolated tenant environments, giving food manufacturers a single platform to manage warehousing, production, and logistics.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What it does
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Goods In** — receive raw materials, assign warehouse slots, trace batches through the facility
+- **Production Shifts** — plan and record shift work: mixtures, brines, fruits, packagings, semi-finished products, and employee assignments
+- **Goods Out** — pick products, advance through dispatch states, attach forwarder and pallet data
+- **Orders** — manage customer orders and confirmations
+- **Settings** — articles, suppliers, customers, warehouses, employees, work steps, recipes, and more
+- **HACCP compliance** — trace data captured at every step
 
-## Learning Laravel
+Each company gets its own isolated database. Tenants self-register; the platform provisions their database and seeds their first admin automatically.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Stack
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Layer | Technology |
+|---|---|
+| Backend | Laravel 13, PHP 8.3+ |
+| Multi-tenancy | stancl/tenancy v3 (separate DB per tenant) |
+| Auth | Laravel Sanctum (Bearer tokens) |
+| Frontend | Nuxt 4, Vue 3, Tailwind CSS |
+| PDF export | barryvdh/laravel-dompdf |
+| Excel export | Maatwebsite Excel |
+| API docs | L5-Swagger |
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Getting started
+
+### Prerequisites
+
+- PHP 8.3+
+- Composer
+- Node 20+
+- MySQL
+
+### Backend
 
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env
+php artisan key:generate
 
-php artisan boost:install
+# Configure your database in .env, then:
+php artisan migrate
+
+# Create a central super-admin
+php artisan admin:create admin@example.com secret
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Or run the full setup in one command:
 
-## Contributing
+```bash
+composer run setup
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Start the dev server (API + queue + logs + Vite together):
 
-## Code of Conduct
+```bash
+composer run dev
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Frontend
 
-## Security Vulnerabilities
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The frontend runs at `http://localhost:3000` by default.
+
+---
+
+## Multi-tenancy
+
+Tenants are resolved by subdomain. In local development, configure your `/etc/hosts` or a DNS wildcard so that `<tenant>.test` points to `127.0.0.1`, then set `APP_DOMAIN=test` in `.env`.
+
+Register a new tenant via the public API:
+
+```http
+POST /api/register
+Content-Type: application/json
+
+{
+  "company_name": "Acme Foods",
+  "subdomain": "acme",
+  "admin_email": "admin@acme.com",
+  "admin_password": "secret"
+}
+```
+
+This creates the tenant, provisions a fresh database (`tenantacme`), runs all ~80 migrations, and seeds the admin user — in one synchronous request. Deleting a tenant tears down its database automatically.
+
+---
+
+## Authentication
+
+All tenant API routes require a Sanctum Bearer token. Obtain one via:
+
+```http
+POST /api/auth/login
+X-Tenant: acme          # or use subdomain routing
+
+{ "email": "...", "password": "..." }
+```
+
+Pass the token as `Authorization: Bearer <token>` on subsequent requests.
+
+### Roles
+
+| Role | Access |
+|---|---|
+| `admin` | Full access including settings |
+| `manager` | Settings + all operational modules |
+| `pro` | Operational modules (goods in/out, shifts, orders) |
+| `worker` | Shift-level operations |
+
+---
+
+## API overview
+
+```
+POST   /api/register                  — tenant self-registration (public)
+POST   /api/auth/login
+POST   /api/auth/logout
+GET    /api/auth/me
+
+GET|POST|PUT|DELETE  /api/settings/*  — users, employees, articles, warehouses, products, recipes, ...
+GET|POST|PUT|DELETE  /api/goods-in/*  — intake, advance state, trace
+GET|POST|PUT|DELETE  /api/goods-out/* — dispatch, products, advance state
+GET|POST|PUT|DELETE  /api/orders/*    — orders, confirm
+GET|POST|PUT|DELETE  /api/shifts/*    — shift items, mixtures, fruits, brines, packagings, employees
+```
+
+Full interactive docs available at `/api/documentation` (Swagger UI) when running locally.
+
+---
+
+## Testing
+
+```bash
+composer run test
+```
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Proprietary. All rights reserved.
