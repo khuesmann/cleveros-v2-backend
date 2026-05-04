@@ -36,6 +36,6 @@ class ShiftItem extends Model
     public function employees(): HasMany { return $this->hasMany(ShiftEmployee::class, 'shift_item_id'); }
     public function sfMixtures(): HasMany { return $this->hasMany(ShiftItemSemiFinishedProductMixture::class, 'shift_item_id'); }
     public function storedProducts(): HasMany { return $this->hasMany(ShiftItemStoredProduct::class, 'shift_item_id'); }
-    public function weightControls(): HasMany { return $this->hasMany(ShiftItemWeightControl::class, 'shift_item_id'); }
+    public function weightControls(): HasMany { return $this->hasMany(ShiftItemWeightControl::class, 'shift_item_id')->orderBy('id'); }
 }
 
