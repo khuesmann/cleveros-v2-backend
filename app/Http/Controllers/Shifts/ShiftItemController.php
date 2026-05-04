@@ -23,6 +23,7 @@ class ShiftItemController extends Controller
             'mixtures.entries', 'fruits.entries',
             'brines', 'packagings', 'employees', 'sfMixtures.entries',
             'storedProducts.warehouseItems.slot', 'storedProducts.palletType',
+            'weightControls',
         ]);
     }
 

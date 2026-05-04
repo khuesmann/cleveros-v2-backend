@@ -35,6 +35,7 @@ class ShiftItemResource extends JsonResource
             'employees'              => ShiftEmployeeResource::collection($this->whenLoaded('employees')),
             'sf_mixtures'            => ShiftItemSemiFinishedProductMixtureResource::collection($this->whenLoaded('sfMixtures')),
             'stored_products'        => ShiftItemStoredProductResource::collection($this->whenLoaded('storedProducts')),
+            'weight_controls'        => ShiftItemWeightControlResource::collection($this->whenLoaded('weightControls')),
         ];
     }
 }
