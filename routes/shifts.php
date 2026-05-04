@@ -9,6 +9,7 @@ use App\Http\Controllers\Shifts\ShiftEmployeeController;
 use App\Http\Controllers\Shifts\ShiftItemSemiFinishedProductMixtureController;
 use App\Http\Controllers\Shifts\ShiftItemStoredProductController;
 use App\Http\Controllers\Shifts\ShiftTypeController;
+use App\Http\Controllers\Shifts\ShiftItemWeightControlController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')->group(function () {
@@ -59,4 +60,9 @@ Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')-
     Route::patch('/{shiftItem}/stored-products/{storedProduct}',             [ShiftItemStoredProductController::class, 'update']);
     Route::delete('/{shiftItem}/stored-products/{storedProduct}',            [ShiftItemStoredProductController::class, 'destroy']);
     Route::post('/{shiftItem}/stored-products/{storedProduct}/assign-slots', [ShiftItemStoredProductController::class, 'assignSlots']);
+
+    // Weight Controls
+    Route::post('/{shiftItem}/weight-controls',                          [ShiftItemWeightControlController::class, 'store']);
+    Route::patch('/{shiftItem}/weight-controls/{weightControl}',         [ShiftItemWeightControlController::class, 'update']);
+    Route::delete('/{shiftItem}/weight-controls/{weightControl}',        [ShiftItemWeightControlController::class, 'destroy']);
 });
