@@ -7,11 +7,16 @@ use App\Http\Controllers\Shifts\ShiftItemBrineController;
 use App\Http\Controllers\Shifts\ShiftItemPackagingController;
 use App\Http\Controllers\Shifts\ShiftEmployeeController;
 use App\Http\Controllers\Shifts\ShiftItemSemiFinishedProductMixtureController;
+use App\Http\Controllers\Shifts\ShiftItemStoredProductController;
 use App\Http\Controllers\Shifts\ShiftTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')->group(function () {
     Route::get('/types',                [ShiftTypeController::class, 'index']);
+
+    // Shallow read for warehouse assignment page (must be before /{shiftItem})
+    Route::get('/stored-products/{storedProduct}', [ShiftItemStoredProductController::class, 'show']);
+
     Route::get('/',                     [ShiftItemController::class, 'index']);
     Route::post('/',                    [ShiftItemController::class, 'store']);
     Route::get('/{shiftItem}',          [ShiftItemController::class, 'show']);
@@ -48,4 +53,10 @@ Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('shifts')-
     Route::post('/{shiftItem}/semi-finished-mixtures',                  [ShiftItemSemiFinishedProductMixtureController::class, 'store']);
     Route::patch('/{shiftItem}/semi-finished-mixtures/{sfMixture}',     [ShiftItemSemiFinishedProductMixtureController::class, 'update']);
     Route::delete('/{shiftItem}/semi-finished-mixtures/{sfMixture}',    [ShiftItemSemiFinishedProductMixtureController::class, 'destroy']);
+
+    // Stored Products
+    Route::post('/{shiftItem}/stored-products',                                          [ShiftItemStoredProductController::class, 'store']);
+    Route::patch('/{shiftItem}/stored-products/{storedProduct}',                         [ShiftItemStoredProductController::class, 'update']);
+    Route::delete('/{shiftItem}/stored-products/{storedProduct}',                        [ShiftItemStoredProductController::class, 'destroy']);
+    Route::post('/{shiftItem}/stored-products/{storedProduct}/assign-slots',             [ShiftItemStoredProductController::class, 'assignSlots']);
 });
