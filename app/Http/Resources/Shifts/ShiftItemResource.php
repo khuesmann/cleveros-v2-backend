@@ -3,7 +3,6 @@
 namespace App\Http\Resources\Shifts;
 
 use App\Http\Resources\Orders\OrderResource;
-use App\Http\Resources\Shifts\ShiftItemStoredProductResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
