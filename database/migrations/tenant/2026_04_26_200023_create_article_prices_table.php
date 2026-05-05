@@ -16,6 +16,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('article_id')->references('id')->on('articles')->cascadeOnDelete();
+            $table->unique(['article_id', 'valid_from']);
         });
     }
 

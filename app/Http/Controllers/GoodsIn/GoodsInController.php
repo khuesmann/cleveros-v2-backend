@@ -4,6 +4,7 @@ namespace App\Http\Controllers\GoodsIn;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\GoodsIn\GoodsInResource;
+use App\Models\ArticlePrice;
 use App\Models\GoodsIn;
 use App\Models\GoodsInArticle;
 use App\Models\GoodsInLog;
@@ -19,6 +20,20 @@ class GoodsInController extends Controller
     private function loadedGoodsIn(GoodsIn $goodsIn): GoodsIn
     {
         return $goodsIn->load(['supplier', 'status', 'articles.article', 'logs']);
+    }
+
+    private function upsertArticlePrice(GoodsIn $goodsIn, GoodsInArticle $article, float $pricePerUnit): void
+    {
+        $date = $goodsIn->delivery_date ?? $goodsIn->planned_delivery_date;
+
+        if ($date === null) {
+            return;
+        }
+
+        ArticlePrice::updateOrCreate(
+            ['article_id' => $article->article_id, 'valid_from' => $date],
+            ['price_in_cent' => (int) round($pricePerUnit * 100)]
+        );
     }
 
     public function index(): AnonymousResourceCollection
@@ -116,15 +131,52 @@ class GoodsInController extends Controller
             'delivered_quantity'     => 'required|numeric|min:0',
             'amount_of_units'        => 'required|integer|min:0',
             'units_per_storage_area' => 'required|integer|min:1',
+            'price_per_unit'         => 'nullable|numeric|min:0',
         ]);
 
-        GoodsInArticle::create(array_merge(['goods_in_id' => $goodsIn->id], $validated));
+        $article = GoodsInArticle::create(array_merge(
+            ['goods_in_id' => $goodsIn->id],
+            collect($validated)->except('price_per_unit')->toArray()
+        ));
+
+        if (isset($validated['price_per_unit']) && $validated['price_per_unit'] !== null) {
+            $this->upsertArticlePrice($goodsIn, $article, (float) $validated['price_per_unit']);
+        }
 
         GoodsInLog::create([
             'goods_in_id' => $goodsIn->id,
             'user_id'     => $request->user()->id,
             'action'      => 'article_added',
             'description' => 'Article added',
+        ]);
+
+        return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);
+    }
+
+    public function updateArticle(Request $request, GoodsIn $goodsIn, GoodsInArticle $article): JsonResponse
+    {
+        abort_if($article->goods_in_id !== $goodsIn->id, 404);
+
+        $validated = $request->validate([
+            'lot_number'             => 'nullable|string|max:100',
+            'mhd'                    => 'nullable|date',
+            'delivered_quantity'     => 'nullable|numeric|min:0',
+            'amount_of_units'        => 'nullable|integer|min:0',
+            'units_per_storage_area' => 'nullable|integer|min:1',
+            'price_per_unit'         => 'nullable|numeric|min:0',
+        ]);
+
+        $article->update(collect($validated)->except('price_per_unit')->toArray());
+
+        if (isset($validated['price_per_unit']) && $validated['price_per_unit'] !== null) {
+            $this->upsertArticlePrice($goodsIn, $article, (float) $validated['price_per_unit']);
+        }
+
+        GoodsInLog::create([
+            'goods_in_id' => $goodsIn->id,
+            'user_id'     => $request->user()->id,
+            'action'      => 'article_updated',
+            'description' => 'Article updated',
         ]);
 
         return response()->json(['data' => new GoodsInResource($this->loadedGoodsIn($goodsIn))]);

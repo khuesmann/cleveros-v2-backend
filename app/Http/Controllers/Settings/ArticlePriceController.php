@@ -30,7 +30,10 @@ class ArticlePriceController extends Controller
             'valid_from'    => 'required|date',
         ]);
 
-        $price = ArticlePrice::create($validated);
+        $price = ArticlePrice::updateOrCreate(
+            ['article_id' => $validated['article_id'], 'valid_from' => $validated['valid_from']],
+            ['price_in_cent' => $validated['price_in_cent']]
+        );
 
         return response()->json([
             'data' => new ArticlePriceResource($price->load('article.articleName')),
