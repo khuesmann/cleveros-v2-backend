@@ -44,4 +44,9 @@ class Article extends Model
     {
         return $this->hasMany(GoodsInArticle::class, 'article_id');
     }
+
+    public function articlePrices(): HasMany
+    {
+        return $this->hasMany(ArticlePrice::class, 'article_id');
+    }
 }
