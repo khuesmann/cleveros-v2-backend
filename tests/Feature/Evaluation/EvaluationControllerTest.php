@@ -227,6 +227,26 @@ class EvaluationControllerTest extends TestCase
     }
 
     // -------------------------------------------------------------------------
+    // Validation — date range exceeding one year → 422
+    // -------------------------------------------------------------------------
+
+    public function test_shifts_rejects_date_range_exceeding_one_year(): void
+    {
+        $this->asManager()
+            ->getJson('/api/evaluation/shifts?from=2026-01-01&to=2027-02-01')
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'Date range cannot exceed 1 year.']);
+    }
+
+    public function test_products_rejects_date_range_exceeding_one_year(): void
+    {
+        $this->asManager()
+            ->getJson('/api/evaluation/products?from=2026-01-01&to=2027-02-01')
+            ->assertStatus(422)
+            ->assertJsonFragment(['message' => 'Date range cannot exceed 1 year.']);
+    }
+
+    // -------------------------------------------------------------------------
     // Unauthenticated → 401
     // -------------------------------------------------------------------------
 

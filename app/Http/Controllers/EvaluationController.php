@@ -20,7 +20,7 @@ class EvaluationController extends Controller
         ]);
 
         // Max 1-year span to prevent unbounded memory usage
-        if (Carbon::parse($validated['to'])->diffInDays(Carbon::parse($validated['from'])) > 366) {
+        if (Carbon::parse($validated['from'])->diffInDays(Carbon::parse($validated['to'])) > 366) {
             return response()->json(['message' => 'Date range cannot exceed 1 year.'], 422);
         }
 
@@ -51,7 +51,7 @@ class EvaluationController extends Controller
         ]);
 
         // Max 1-year span to prevent unbounded memory usage
-        if (Carbon::parse($validated['to'])->diffInDays(Carbon::parse($validated['from'])) > 366) {
+        if (Carbon::parse($validated['from'])->diffInDays(Carbon::parse($validated['to'])) > 366) {
             return response()->json(['message' => 'Date range cannot exceed 1 year.'], 422);
         }
 
