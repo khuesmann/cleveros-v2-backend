@@ -15,6 +15,7 @@ class ArticlePrice extends Model
 
     protected $casts = [
         'valid_from' => 'date',
+        'price_in_cent' => 'integer',
     ];
 
     public function article(): BelongsTo
