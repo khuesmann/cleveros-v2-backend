@@ -28,3 +28,4 @@ database/*.sqlite
 database/tenant*
 /frontend
 .superpowers/
+.worktrees/
