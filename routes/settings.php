@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Settings\ArticleBaseTypeController;
 use App\Http\Controllers\Settings\ArticleController;
+use App\Http\Controllers\Settings\ArticlePriceController;
 use App\Http\Controllers\Settings\ArticleNameController;
 use App\Http\Controllers\Settings\ArticlePackagingNameController;
 use App\Http\Controllers\Settings\ArticleSubTypeController;
@@ -37,6 +38,9 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('article-names', ArticleNameController::class);
     Route::apiResource('article-packaging-names', ArticlePackagingNameController::class);
     Route::apiResource('articles', ArticleController::class);
+    Route::get('article-prices', [ArticlePriceController::class, 'index']);
+    Route::post('article-prices', [ArticlePriceController::class, 'store']);
+    Route::delete('article-prices/{articlePrice}', [ArticlePriceController::class, 'destroy']);
     Route::apiResource('work-step-types', WorkStepTypeController::class);
     Route::apiResource('work-steps', WorkStepController::class);
     Route::apiResource('forwarders', ForwarderController::class);
