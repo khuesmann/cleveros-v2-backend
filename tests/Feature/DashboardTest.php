@@ -5,12 +5,8 @@ namespace Tests\Feature;
 use App\Models\Central\Tenant;
 use App\Models\Employee;
 use App\Models\EmployeePosition;
-use App\Models\GoodsIn;
-use App\Models\GoodsOut;
-use App\Models\Order;
 use App\Models\Role;
 use App\Models\User;
-use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
