@@ -13,7 +13,7 @@ class PalletTypeController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return PalletTypeResource::collection(PalletType::paginate(25));
+        return PalletTypeResource::collection(PalletType::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

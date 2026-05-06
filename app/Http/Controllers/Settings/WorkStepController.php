@@ -14,7 +14,7 @@ class WorkStepController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return WorkStepResource::collection(
-            WorkStep::with('type')->paginate(25)
+            WorkStep::with('type')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

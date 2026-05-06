@@ -13,7 +13,7 @@ class ArticleBaseTypeController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return ArticleBaseTypeResource::collection(ArticleBaseType::paginate(25));
+        return ArticleBaseTypeResource::collection(ArticleBaseType::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

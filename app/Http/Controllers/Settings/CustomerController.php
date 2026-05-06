@@ -13,7 +13,7 @@ class CustomerController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return CustomerResource::collection(Customer::with('legalForm')->paginate(25));
+        return CustomerResource::collection(Customer::with('legalForm')->paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

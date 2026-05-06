@@ -15,9 +15,20 @@ class WarehouseController extends Controller
 {
     public function index(): JsonResponse
     {
-        $warehouses = Warehouse::with('rows.columns.slots.items.item.article.articleName')
-            ->orderBy('sort_number')
-            ->get();
+        $query = Warehouse::query()->orderBy('sort_number');
+
+        if (request()->boolean('with_items')) {
+            $query->with([
+                'rows.columns.slots.items',
+                'rows.columns.slots.items.item' => fn ($m) => $m->morphWith([
+                    \App\Models\GoodsInArticle::class => ['article.articleName.subType'],
+                ]),
+            ]);
+        } else {
+            $query->with('rows.columns.slots');
+        }
+
+        $warehouses = $query->get();
 
         return response()->json([
             'data' => WarehouseResource::collection($warehouses),
@@ -110,7 +121,12 @@ class WarehouseController extends Controller
             }
         }
 
-        $warehouses = Warehouse::with('rows.columns.slots.items.item.article.articleName')
+        $warehouses = Warehouse::with([
+                'rows.columns.slots.items',
+                'rows.columns.slots.items.item' => fn ($m) => $m->morphWith([
+                    \App\Models\GoodsInArticle::class => ['article.articleName.subType'],
+                ]),
+            ])
             ->orderBy('sort_number')
             ->get();
 

@@ -50,7 +50,12 @@ class GoodsOutProductController extends Controller
             'sequence_number' => $validated['sequence_number'],
         ]);
 
-        return response()->json(['data' => new GoodsOutProductResource($lineItem->load(['saleable', 'palletType']))], 201);
+        $lineItem->load(['saleable', 'palletType']);
+        if ($lineItem->saleable instanceof Article) {
+            $lineItem->saleable->load('articleName');
+        }
+
+        return response()->json(['data' => new GoodsOutProductResource($lineItem)], 201);
     }
 
     public function update(Request $request, GoodsOut $goodsOut, GoodsOutProduct $goodsOutProduct): JsonResponse
@@ -67,7 +72,12 @@ class GoodsOutProductController extends Controller
 
         $goodsOutProduct->update($validated);
 
-        return response()->json(['data' => new GoodsOutProductResource($goodsOutProduct->load(['saleable', 'palletType']))]);
+        $goodsOutProduct->load(['saleable', 'palletType']);
+        if ($goodsOutProduct->saleable instanceof Article) {
+            $goodsOutProduct->saleable->load('articleName');
+        }
+
+        return response()->json(['data' => new GoodsOutProductResource($goodsOutProduct)]);
     }
 
     public function destroy(GoodsOut $goodsOut, GoodsOutProduct $goodsOutProduct): JsonResponse

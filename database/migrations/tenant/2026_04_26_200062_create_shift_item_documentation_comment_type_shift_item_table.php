@@ -14,8 +14,8 @@ return new class extends Migration
             $table->timestamps();
             $table->primary(['shift_item_id', 'shift_item_documentation_comment_type_id']);
 
-            $table->foreign('shift_item_id')->references('id')->on('shift_items')->cascadeOnDelete();
-            $table->foreign('shift_item_documentation_comment_type_id')
+            $table->foreign('shift_item_id', 'sidcctsi_shift_item_id_foreign')->references('id')->on('shift_items')->cascadeOnDelete();
+            $table->foreign('shift_item_documentation_comment_type_id', 'sidcctsi_comment_type_id_foreign')
                 ->references('id')
                 ->on('shift_item_documentation_comment_types')
                 ->cascadeOnDelete();

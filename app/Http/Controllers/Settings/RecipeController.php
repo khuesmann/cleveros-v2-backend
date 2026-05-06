@@ -14,7 +14,13 @@ class RecipeController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return RecipeResource::collection(Recipe::paginate(25));
+        return RecipeResource::collection(
+            Recipe::withCount([
+                'recipeArticles as fruits_count' => fn($q) => $q->where('usage_type', 'fruit'),
+                'recipeArticles as brines_count' => fn($q) => $q->where('usage_type', 'brine'),
+                'recipeProducts',
+            ])->paginate(min((int) request()->query('per_page', 25), 2000))
+        );
     }
 
     public function store(Request $request): JsonResponse
@@ -31,7 +37,11 @@ class RecipeController extends Controller
 
     public function show(Recipe $recipe): JsonResponse
     {
-        return response()->json(['data' => new RecipeResource($recipe->load(['recipeArticles', 'recipeProducts']))]);
+        return response()->json(['data' => new RecipeResource($recipe->load([
+            'recipeArticles.articleName',
+            'recipeArticles.supplier',
+            'recipeProducts.product',
+        ]))]);
     }
 
     public function update(Request $request, Recipe $recipe): JsonResponse

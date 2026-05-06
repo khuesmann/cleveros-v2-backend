@@ -15,11 +15,11 @@ return new class extends Migration
             $table->decimal('amount', 10, 3)->default(0);
             $table->timestamps();
 
-            $table->foreign('shift_item_semi_finished_product_mixture_id')
+            $table->foreign('shift_item_semi_finished_product_mixture_id', 'sisfpme_mixture_id_foreign')
                 ->references('id')
                 ->on('shift_item_semi_finished_product_mixtures')
                 ->cascadeOnDelete();
-            $table->foreign('product_id')->references('id')->on('products')->restrictOnDelete();
+            $table->foreign('product_id', 'sisfpme_product_id_foreign')->references('id')->on('products')->restrictOnDelete();
         });
     }
 

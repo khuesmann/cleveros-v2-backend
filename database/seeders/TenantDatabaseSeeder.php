@@ -8,7 +8,6 @@ use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 class TenantDatabaseSeeder extends Seeder
 {
@@ -73,9 +72,8 @@ class TenantDatabaseSeeder extends Seeder
 
     private function seedAdminUser(): void
     {
-        $tenantData = tenant('data') ?? [];
-        $email      = $tenantData['admin_email']    ?? 'admin@example.com';
-        $password   = $tenantData['admin_password'] ?? 'password';
+        $email    = tenant('admin_email')    ?? 'admin@example.com';
+        $password = tenant('admin_password') ?? 'password';
 
         $admin = User::firstOrCreate(
             ['email' => $email],

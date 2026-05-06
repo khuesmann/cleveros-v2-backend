@@ -18,7 +18,7 @@ return new class extends Migration
 
             $table->foreign('shift_item_id')->references('id')->on('shift_items')->cascadeOnDelete();
             $table->foreign('employee_id')->references('id')->on('employees')->restrictOnDelete();
-            $table->foreign('shift_item_documentation_employee_type_id')
+            $table->foreign('shift_item_documentation_employee_type_id', 'side_employee_type_id_foreign')
                 ->references('id')
                 ->on('shift_item_documentation_employee_types')
                 ->restrictOnDelete();

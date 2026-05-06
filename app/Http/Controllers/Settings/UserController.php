@@ -16,7 +16,7 @@ class UserController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return UserResource::collection(
-            User::with('roles')->paginate(25)
+            User::with('roles')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

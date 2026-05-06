@@ -31,6 +31,7 @@ class ProductResource extends JsonResource
             'recipe'                 => RecipeResource::make($this->whenLoaded('recipe')),
             'production_line'        => ProductionLineResource::make($this->whenLoaded('productionLine')),
             'pallet_type'            => PalletTypeResource::make($this->whenLoaded('palletType')),
+            'article_sub_type'       => $this->when($this->relationLoaded('articleSubType'), fn() => $this->articleSubType ? ['id' => $this->articleSubType->id, 'name' => $this->articleSubType->name] : null),
             'work_steps'             => ProductWorkStepResource::collection($this->whenLoaded('workSteps')),
         ];
     }

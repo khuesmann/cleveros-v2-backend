@@ -23,7 +23,7 @@ class SupplierController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return SupplierResource::collection(
-            Supplier::with('legalForm')->paginate(25)
+            Supplier::with('legalForm')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

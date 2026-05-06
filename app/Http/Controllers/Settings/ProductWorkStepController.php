@@ -15,9 +15,9 @@ class ProductWorkStepController extends Controller
     {
         $validated = $request->validate([
             'work_step_id' => 'required|integer|exists:work_steps,id',
-            'sort_number'  => 'required|integer|min:0',
         ]);
-        $validated['product_id'] = $product->id;
+        $validated['product_id']  = $product->id;
+        $validated['sort_number'] = ($product->workSteps()->max('sort_number') ?? 0) + 1;
         $pws = ProductWorkStep::create($validated);
         return response()->json(['data' => new ProductWorkStepResource($pws->load('workStep'))], 201);
     }

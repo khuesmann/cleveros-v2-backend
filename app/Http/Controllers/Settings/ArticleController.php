@@ -12,10 +12,11 @@ use Illuminate\Validation\Rule;
 
 class ArticleController extends Controller
 {
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
+        $perPage = min((int) $request->query('per_page', 25), 2000);
         return ArticleResource::collection(
-            Article::with(['supplier', 'articleName', 'packagingName', 'subType'])->paginate(25)
+            Article::with(['supplier', 'articleName', 'packagingName', 'subType'])->paginate($perPage)
         );
     }
 

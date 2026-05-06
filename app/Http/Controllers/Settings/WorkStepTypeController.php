@@ -13,7 +13,7 @@ class WorkStepTypeController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return WorkStepTypeResource::collection(WorkStepType::paginate(25));
+        return WorkStepTypeResource::collection(WorkStepType::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

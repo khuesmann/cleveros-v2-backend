@@ -6,7 +6,10 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    protected $connection = 'sqlite';
+    public function getConnection(): ?string
+    {
+        return config('tenancy.database.central_connection');
+    }
 
     public function up(): void
     {

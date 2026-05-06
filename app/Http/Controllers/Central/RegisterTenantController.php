@@ -18,7 +18,7 @@ class RegisterTenantController extends Controller
             'company_name'            => ['required', 'string', 'max:255', Rule::unique('tenants', 'name')],
             'subdomain'               => ['required', 'string', 'max:63', 'regex:/^[a-z0-9][a-z0-9-]*$/'],
             'admin_email'             => ['required', 'email', 'max:255'],
-            'admin_password'          => ['required', 'string', 'min:8', 'confirmed'],
+            'admin_password'          => ['required', 'string', 'min:6', 'confirmed'],
         ]);
 
         $domain = $validated['subdomain'] . '.' . config('app.domain', 'localhost');
@@ -30,15 +30,16 @@ class RegisterTenantController extends Controller
         }
 
         $tenant = Tenant::create([
-            'id'   => $validated['subdomain'],
-            'name' => $validated['company_name'],
-            'data' => [
-                'admin_email'    => $validated['admin_email'],
-                'admin_password' => $validated['admin_password'],
-            ],
+            'id'             => $validated['subdomain'],
+            'name'           => $validated['company_name'],
+            'admin_email'    => $validated['admin_email'],
+            'admin_password' => $validated['admin_password'],
         ]);
 
         $tenant->domains()->create(['domain' => $domain]);
+
+        unset($tenant->admin_password);
+        $tenant->save();
 
         return response()->json([
             'data' => [

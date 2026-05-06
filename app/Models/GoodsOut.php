@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GoodsOut extends Model
 {
@@ -47,5 +48,10 @@ class GoodsOut extends Model
     public function products(): HasMany
     {
         return $this->hasMany(GoodsOutProduct::class, 'goods_out_id');
+    }
+
+    public function collectivePickupItem(): HasOne
+    {
+        return $this->hasOne(CollectivePickupItem::class, 'goods_out_id');
     }
 }

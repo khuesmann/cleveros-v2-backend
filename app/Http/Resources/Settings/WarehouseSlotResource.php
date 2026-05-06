@@ -22,6 +22,9 @@ class WarehouseSlotResource extends JsonResource
                 'mhd'             => $wi->item?->mhd,
                 'amount_of_units' => $wi->item?->amount_of_units,
                 'goods_in_id'     => $wi->item?->goods_in_id,
+            'color'           => $wi->item?->article?->articleName?->subType?->color,
+            'reserved'        => $wi->reserved > 0,
+            'blocked'         => $wi->blocked > 0,
             ])->values(),
         ];
     }

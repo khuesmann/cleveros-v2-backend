@@ -11,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Stancl\JobPipeline\JobPipeline;
 use Stancl\Tenancy\Events;
 use Stancl\Tenancy\Jobs;
+use Stancl\Tenancy\Listeners;
 
 class TenancyServiceProvider extends ServiceProvider
 {
@@ -31,6 +32,9 @@ class TenancyServiceProvider extends ServiceProvider
                 Jobs\DeleteDatabase::class,
             ])->send(fn (Events\TenantDeleted $e) => $e->tenant)->shouldBeQueued(false)->toListener()
         );
+
+        Event::listen(Events\TenancyInitialized::class, Listeners\BootstrapTenancy::class);
+        Event::listen(Events\TenancyEnded::class, Listeners\RevertToCentralContext::class);
 
         $this->mapRelations();
     }

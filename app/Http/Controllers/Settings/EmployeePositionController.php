@@ -13,7 +13,7 @@ class EmployeePositionController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return EmployeePositionResource::collection(EmployeePosition::paginate(25));
+        return EmployeePositionResource::collection(EmployeePosition::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

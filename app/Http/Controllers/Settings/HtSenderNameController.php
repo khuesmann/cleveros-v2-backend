@@ -13,7 +13,7 @@ class HtSenderNameController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return HtSenderNameResource::collection(HtSenderName::paginate(25));
+        return HtSenderNameResource::collection(HtSenderName::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

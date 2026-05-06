@@ -62,16 +62,29 @@ class GoodsInArticleTraceController extends Controller
 
         $warehouseRow = DB::table('warehouse_items as wi')
             ->leftJoin('warehouse_slots as ws', 'ws.id', '=', 'wi.warehouse_slot_id')
+            ->leftJoin('warehouse_columns as wc', 'wc.id', '=', 'ws.warehouse_column_id')
+            ->leftJoin('warehouse_rows as wr', 'wr.id', '=', 'wc.warehouse_row_id')
+            ->leftJoin('warehouses as w', 'w.id', '=', 'wr.warehouse_id')
             ->where('wi.item_type', \App\Models\GoodsInArticle::class)
             ->where('wi.item_id', $goodsInArticle->id)
-            ->select('wi.amount', 'wi.reserved', 'wi.blocked', 'ws.code as slot')
+            ->select(
+                'wi.amount', 'wi.reserved', 'wi.blocked',
+                'ws.code as slot_code', 'ws.name as slot_name',
+                'wc.name as column_name',
+                'wr.name as row_name',
+                'w.id as warehouse_id', 'w.name as warehouse_name'
+            )
             ->first();
 
         $warehouse = $warehouseRow ? [
-            'amount'   => (float) $warehouseRow->amount,
-            'reserved' => (float) $warehouseRow->reserved,
-            'blocked'  => (float) $warehouseRow->blocked,
-            'slot'     => $warehouseRow->slot,
+            'amount'         => (float) $warehouseRow->amount,
+            'reserved'       => (float) $warehouseRow->reserved,
+            'blocked'        => (float) $warehouseRow->blocked,
+            'slot'           => $warehouseRow->slot_code ?? $warehouseRow->slot_name,
+            'warehouse_id'   => $warehouseRow->warehouse_id,
+            'warehouse_name' => $warehouseRow->warehouse_name,
+            'row'            => $warehouseRow->row_name,
+            'column'         => $warehouseRow->column_name,
         ] : null;
 
         return response()->json([

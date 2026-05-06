@@ -13,7 +13,7 @@ class ProductionLineController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return ProductionLineResource::collection(ProductionLine::paginate(25));
+        return ProductionLineResource::collection(ProductionLine::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

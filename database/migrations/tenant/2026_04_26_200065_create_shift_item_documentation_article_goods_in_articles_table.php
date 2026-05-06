@@ -14,7 +14,7 @@ return new class extends Migration
             $table->unsignedBigInteger('goods_in_article_id'); // FK added in deferred migration
             $table->timestamps();
 
-            $table->foreign('shift_item_documentation_article_id')
+            $table->foreign('shift_item_documentation_article_id', 'sidagia_article_id_foreign')
                 ->references('id')
                 ->on('shift_item_documentation_articles')
                 ->cascadeOnDelete();

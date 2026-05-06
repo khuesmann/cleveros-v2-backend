@@ -44,6 +44,35 @@ return [
             'transaction_mode' => 'DEFERRED',
         ],
 
+        'central' => [
+            'driver' => 'mysql',
+            'host' => env('DB_HOST', '127.0.0.1'),
+            'port' => env('DB_PORT', '3306'),
+            'database' => env('DB_DATABASE', 'clever_os_central'),
+            'username' => env('DB_USERNAME', 'clever'),
+            'password' => env('DB_PASSWORD', 'clever'),
+            'unix_socket' => '',
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
+        'v1_staging' => [
+            'driver'      => 'mysql',
+            'host'        => env('V1_DB_HOST', '127.0.0.1'),
+            'port'        => env('V1_DB_PORT', '3306'),
+            'database'    => env('V1_DB_DATABASE', 'clever_os_v1'),
+            'username'    => env('V1_DB_USERNAME', env('DB_USERNAME', 'root')),
+            'password'    => env('V1_DB_PASSWORD', env('DB_PASSWORD', '')),
+            'charset'     => 'utf8',
+            'collation'   => 'utf8_unicode_ci',
+            'prefix'      => '',
+            'strict'      => false,
+        ],
+
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),

@@ -27,8 +27,19 @@ class ShiftItemController extends Controller
         ]);
     }
 
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
+        if ($request->filled('from') && $request->filled('to')) {
+            return ShiftItemResource::collection(
+                ShiftItem::with(['order.product', 'shiftType', 'shiftState'])
+                    ->whereDate('shift_date', '>=', $request->from)
+                    ->whereDate('shift_date', '<=', $request->to)
+                    ->orderBy('shift_date')
+                    ->orderBy('shift_type_id')
+                    ->get()
+            );
+        }
+
         return ShiftItemResource::collection(
             ShiftItem::with(['order', 'shiftType', 'shiftState'])->latest()->paginate(25)
         );

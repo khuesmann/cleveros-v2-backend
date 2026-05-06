@@ -13,7 +13,7 @@ class LegalFormController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return LegalFormResource::collection(LegalForm::orderBy('name')->paginate(25));
+        return LegalFormResource::collection(LegalForm::orderBy('name')->paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

@@ -13,7 +13,7 @@ return new class extends Migration
         });
 
         Schema::table('shift_item_documentation_article_goods_in_articles', function (Blueprint $table) {
-            $table->foreign('goods_in_article_id')->references('id')->on('goods_in_articles')->cascadeOnDelete();
+            $table->foreign('goods_in_article_id', 'sidagia_gia_id_foreign')->references('id')->on('goods_in_articles')->cascadeOnDelete();
         });
     }
 
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->dropForeign(['warehouse_item_id']);
         });
         Schema::table('shift_item_documentation_article_goods_in_articles', function (Blueprint $table) {
-            $table->dropForeign(['goods_in_article_id']);
+            $table->dropForeign('sidagia_gia_id_foreign');
         });
     }
 };

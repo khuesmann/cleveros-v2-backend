@@ -233,7 +233,11 @@ class GoodsInArticleTraceTest extends TestCase
             ->assertJsonPath('data.warehouse.amount', 75.0)
             ->assertJsonPath('data.warehouse.reserved', 10.0)
             ->assertJsonPath('data.warehouse.blocked', 0.0)
-            ->assertJsonPath('data.warehouse.slot', null);
+            ->assertJsonPath('data.warehouse.slot', null)
+            ->assertJsonPath('data.warehouse.warehouse_name', null)
+            ->assertJsonPath('data.warehouse.row', null)
+            ->assertJsonPath('data.warehouse.column', null)
+            ->assertJsonPath('data.warehouse.warehouse_id', null);
     }
 
     public function test_returns_404_when_article_does_not_belong_to_goods_in(): void

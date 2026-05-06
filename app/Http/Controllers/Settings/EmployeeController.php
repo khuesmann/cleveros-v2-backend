@@ -14,7 +14,7 @@ class EmployeeController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return EmployeeResource::collection(
-            Employee::with('position')->paginate(25)
+            Employee::with('position')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

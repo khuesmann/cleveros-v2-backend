@@ -14,7 +14,7 @@ class ArticleTypeController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ArticleTypeResource::collection(
-            ArticleType::with('baseType')->paginate(25)
+            ArticleType::with('baseType')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

@@ -13,7 +13,7 @@ class ForwarderController extends Controller
 {
     public function index(): AnonymousResourceCollection
     {
-        return ForwarderResource::collection(Forwarder::paginate(25));
+        return ForwarderResource::collection(Forwarder::paginate(min((int) request()->query('per_page', 25), 2000)));
     }
 
     public function store(Request $request): JsonResponse

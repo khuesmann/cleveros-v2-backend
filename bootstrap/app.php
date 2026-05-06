@@ -34,8 +34,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->prependToPriorityList(
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             \App\Http\Middleware\InitializeTenancyBySubdomainOrHeader::class,
-            \Illuminate\Auth\Middleware\Authenticate::class,
         );
     })
     ->withExceptions(function (Exceptions $exceptions) {

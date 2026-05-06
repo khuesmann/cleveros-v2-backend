@@ -14,7 +14,7 @@ class ArticleSubTypeController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ArticleSubTypeResource::collection(
-            ArticleSubType::with('type.baseType')->paginate(25)
+            ArticleSubType::with('type.baseType')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 

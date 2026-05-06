@@ -1,3 +1,5 @@
+vault
+vault/*
 *.log
 .DS_Store
 .env

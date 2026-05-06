@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\GoodsOut;
 
+use App\Http\Resources\Settings\ArticleResource;
 use App\Http\Resources\Settings\PalletTypeResource;
 use App\Http\Resources\Settings\ProductResource;
 use App\Models\Product;
@@ -26,7 +27,7 @@ class GoodsOutProductResource extends JsonResource
             'sequence_number' => $this->sequence_number,
             'saleable'        => $isProduct
                                     ? ProductResource::make($this->saleable)
-                                    : ($this->saleable ? ['id' => $this->saleable->id, 'article_number' => $this->saleable->article_number ?? null, 'name' => $this->saleable->name ?? null] : null),
+                                    : ($this->saleable ? ArticleResource::make($this->saleable) : null),
             'pallet_type'     => PalletTypeResource::make($this->whenLoaded('palletType')),
         ];
     }

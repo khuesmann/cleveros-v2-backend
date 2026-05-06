@@ -19,7 +19,7 @@ class GoodsInController extends Controller
 {
     private function loadedGoodsIn(GoodsIn $goodsIn): GoodsIn
     {
-        return $goodsIn->load(['supplier', 'status', 'articles.article', 'logs']);
+        return $goodsIn->load(['supplier', 'status', 'articles.article.articleName', 'logs']);
     }
 
     private function upsertArticlePrice(GoodsIn $goodsIn, GoodsInArticle $article, float $pricePerUnit): void
@@ -36,11 +36,19 @@ class GoodsInController extends Controller
         );
     }
 
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return GoodsInResource::collection(
-            GoodsIn::with(['supplier', 'status'])->latest()->paginate(25)
-        );
+        $query = GoodsIn::with(['supplier', 'status'])->latest();
+
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$search}%"))
+                  ->orWhere('delivery_slip', 'like', "%{$search}%")
+                  ->orWhereHas('status', fn ($s) => $s->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        return GoodsInResource::collection($query->paginate(25));
     }
 
     public function store(Request $request): JsonResponse
@@ -160,9 +168,9 @@ class GoodsInController extends Controller
         $validated = $request->validate([
             'lot_number'             => 'nullable|string|max:100',
             'mhd'                    => 'nullable|date',
-            'delivered_quantity'     => 'nullable|numeric|min:0',
-            'amount_of_units'        => 'nullable|integer|min:0',
-            'units_per_storage_area' => 'nullable|integer|min:1',
+            'delivered_quantity'     => 'required|numeric|min:0',
+            'amount_of_units'        => 'required|integer|min:0',
+            'units_per_storage_area' => 'required|integer|min:1',
             'price_per_unit'         => 'nullable|numeric|min:0',
         ]);
 

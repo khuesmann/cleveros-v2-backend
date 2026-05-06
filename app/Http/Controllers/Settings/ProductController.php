@@ -14,7 +14,7 @@ class ProductController extends Controller
 {
     private function loadedProduct(Product $product): Product
     {
-        return $product->load(['recipe', 'productionLine', 'palletType', 'workSteps.workStep']);
+        return $product->load(['recipe', 'productionLine', 'palletType', 'articleSubType', 'workSteps.workStep']);
     }
 
     public function index(): AnonymousResourceCollection
