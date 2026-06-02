@@ -83,15 +83,20 @@ Full key list:
 
 ## Language Switcher
 
-Added to the right side of `AppTopNav` between the user email and "Sign out":
+Shows the language you can switch **to** (standard convention). Same styling as "Sign out" (`text-sm text-slate-400 hover:text-slate-200`).
+
+**Desktop (xl+):** rendered with `hidden xl:block` between the user email and "Sign out" in the top nav bar right side.
+
+**Mobile:** rendered inside the hamburger dropdown's bottom user bar, next to the email and "Sign out" button (the `border-t` section at the bottom of the mobile dropdown).
 
 ```html
-<button @click="locale = locale === 'en' ? 'de' : 'en'">
+<button @click="locale = locale === 'en' ? 'de' : 'en'"
+        class="text-sm text-slate-400 hover:text-slate-200 transition-colors">
   {{ locale === 'en' ? 'DE' : 'EN' }}
 </button>
 ```
 
-Shows the language you can switch **to** (standard convention). Same styling as the existing "Sign out" button (`text-sm text-slate-400 hover:text-slate-200`). Present in both desktop and mobile menu.
+The desktop instance has `hidden xl:block`; the mobile instance has no visibility class (it lives inside the already-hidden dropdown).
 
 ## Components to Update
 
