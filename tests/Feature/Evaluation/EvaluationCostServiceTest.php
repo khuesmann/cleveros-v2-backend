@@ -108,6 +108,7 @@ class EvaluationCostServiceTest extends TestCase
     {
         $shifts = ShiftItem::with([
             'order.product',
+            'shiftType',
             'mixtures.entries',
             'fruits.entries',
             'brines',
@@ -380,7 +381,7 @@ class EvaluationCostServiceTest extends TestCase
         });
     }
 
-    public function test_employee_with_no_times_contributes_zero_labor(): void
+    public function test_employee_with_no_times_falls_back_to_shift_type_times(): void
     {
         $this->tenant->run(function () {
             $wsType   = WorkStepType::create(['name' => 'Manual']);
@@ -400,7 +401,8 @@ class EvaluationCostServiceTest extends TestCase
 
             $result = $this->runService([$shift->id]);
 
-            $this->assertEquals(0, $result[0]['labor_cost']);
+            // Falls back to seeded shift type times: 06:00-13:00 (7h) minus 90 min break = 5.5h * 1800 = 9900
+            $this->assertEquals(9900, $result[0]['labor_cost']);
         });
     }
 
@@ -476,7 +478,7 @@ class EvaluationCostServiceTest extends TestCase
             $this->assertEquals('LOT-42',    $row['charge']);
             $this->assertEquals('2026-05-03',$row['shift_date']);
             $this->assertEquals('Berry Jam', $row['product_name']);
-            $this->assertNull($row['produced_kg']);
+            $this->assertEquals(0.0, $row['produced_kg']);
         });
     }
 

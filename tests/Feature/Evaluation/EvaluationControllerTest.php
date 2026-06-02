@@ -127,7 +127,7 @@ class EvaluationControllerTest extends TestCase
         $this->assertEquals(0,                   $item['labor_cost']);
         $this->assertEquals(0,                   $item['packaging_cost']);
         $this->assertEquals(0,                   $item['total_cost']);
-        $this->assertNull($item['produced_kg']);
+        $this->assertEquals(0.0, $item['produced_kg']);
     }
 
     // -------------------------------------------------------------------------
