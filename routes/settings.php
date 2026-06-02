@@ -55,6 +55,7 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('customers', CustomerController::class);
     Route::apiResource('customer-addresses', CustomerAddressController::class);
     Route::apiResource('ht-sender-names', HtSenderNameController::class);
+    Route::get('delivery-note-templates/{deliveryNoteTemplate}/preview', [DeliveryNoteTemplateController::class, 'preview']);
     Route::apiResource('delivery-note-templates', DeliveryNoteTemplateController::class);
     Route::apiResource('production-lines', ProductionLineController::class);
     Route::apiResource('recipes', RecipeController::class);

@@ -171,4 +171,29 @@ class DeliveryNoteTemplateTest extends TestCase
 
         Storage::disk('public')->assertMissing('tenants/test/delivery-note-templates/99/logo.png');
     }
+
+    public function test_preview_returns_pdf(): void
+    {
+        $id = null;
+        $this->tenant->run(function () use (&$id) {
+            $id = \App\Models\DeliveryNoteTemplate::create([
+                'name'                 => 'Preview Test',
+                'is_default'           => false,
+                'sender_address_line'  => 'Musterfirma GmbH, Musterstr. 1, 12345 Stadt',
+                'right_column_content' => "**Musterfirma GmbH**\nTel.: {{phone}}",
+                'info_text'            => 'Die Ware bleibt unser Eigentum.',
+            ])->id;
+        });
+
+        $response = $this->asManager()->get("/api/settings/delivery-note-templates/{$id}/preview");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
+    }
+
+    public function test_preview_returns_404_for_missing_template(): void
+    {
+        $this->asManager()->get('/api/settings/delivery-note-templates/99999/preview')
+            ->assertStatus(404);
+    }
 }

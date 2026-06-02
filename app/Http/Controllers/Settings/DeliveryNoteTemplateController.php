@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Settings\DeliveryNoteTemplateResource;
 use App\Models\DeliveryNoteTemplate;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -92,5 +94,39 @@ class DeliveryNoteTemplateController extends Controller
         $deliveryNoteTemplate->delete();
 
         return response()->json(null, 204);
+    }
+
+    public function preview(DeliveryNoteTemplate $deliveryNoteTemplate): \Symfony\Component\HttpFoundation\Response
+    {
+        $logoPath = $deliveryNoteTemplate->logo_path
+            ? Storage::disk('public')->path($deliveryNoteTemplate->logo_path)
+            : null;
+
+        $today = Carbon::today();
+
+        $fake = [
+            'delivery_slip'     => 'LS-2026-0001',
+            'collection_at'     => $today->format('d.m.Y'),
+            'delivery_at'       => $today->copy()->addDays(3)->format('d.m.Y'),
+            'recipient_name'    => 'Max Mustermann GmbH',
+            'recipient_street'  => 'Musterstraße 1',
+            'recipient_city'    => '12345 Musterstadt',
+            'recipient_country' => 'Deutschland',
+            'products'          => [
+                ['pos' => 1, 'name' => 'Erdbeer-Konfitüre 380g',   'units' => 48, 'weight' => 96.00],
+                ['pos' => 2, 'name' => 'Himbeer-Konfitüre 380g',   'units' => 24, 'weight' => 48.00],
+                ['pos' => 3, 'name' => 'Aprikosen-Konfitüre 450g', 'units' => 36, 'weight' => 81.00],
+            ],
+            'total_weight' => 225.00,
+            'pallets'      => 1,
+        ];
+
+        $pdf = Pdf::loadView('print.delivery-note-preview.index', [
+            'template' => $deliveryNoteTemplate,
+            'logoPath' => $logoPath,
+            'fake'     => $fake,
+        ]);
+
+        return $pdf->stream('delivery-note-preview.pdf');
     }
 }
