@@ -49,10 +49,6 @@
 <table class="letterhead">
     <tr>
         <td width="55%">
-            @if($logoPath)
-                <img src="{{ $logoPath }}" class="logo" alt="Logo" /><br><br>
-            @endif
-
             @if($template->sender_address_line)
                 <div class="sender-line">{{ $template->sender_address_line }}</div>
             @endif
@@ -65,6 +61,11 @@
             </div>
         </td>
         <td width="45%">
+            @if($logoPath)
+                <div style="text-align: right; margin-bottom: 8px;">
+                    <img src="{{ $logoPath }}" class="logo" alt="Logo" />
+                </div>
+            @endif
             @if($template->right_column_content)
                 <div class="right-col">{!! nl2br(e($template->right_column_content)) !!}</div>
             @endif
