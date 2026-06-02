@@ -12,7 +12,7 @@ class ShiftItem extends Model
         'order_id', 'shift_type_id', 'shift_state_id', 'shift_date',
         'mhd', 'charge', 'amount', 'planned_quantity_units',
         'planned_quantity_kg', 'waste_mixture', 'waste_fruits',
-        'gas', 'start_time', 'total_costs',
+        'gas', 'start_time', 'total_costs', 'labor_cost',
     ];
 
     protected $casts = [
@@ -24,6 +24,7 @@ class ShiftItem extends Model
         'waste_mixture'       => 'float',
         'waste_fruits'        => 'float',
         'gas'                 => 'float',
+        'labor_cost'          => 'integer',
     ];
 
     public function order(): BelongsTo { return $this->belongsTo(Order::class, 'order_id'); }
@@ -33,9 +34,11 @@ class ShiftItem extends Model
     public function fruits(): HasMany { return $this->hasMany(ShiftItemFruit::class, 'shift_item_id'); }
     public function brines(): HasMany { return $this->hasMany(ShiftItemBrine::class, 'shift_item_id'); }
     public function packagings(): HasMany { return $this->hasMany(ShiftItemPackaging::class, 'shift_item_id'); }
+    public function orderProducts(): HasMany { return $this->hasMany(OrderProduct::class, 'shift_item_id'); }
     public function employees(): HasMany { return $this->hasMany(ShiftEmployee::class, 'shift_item_id'); }
     public function sfMixtures(): HasMany { return $this->hasMany(ShiftItemSemiFinishedProductMixture::class, 'shift_item_id'); }
     public function storedProducts(): HasMany { return $this->hasMany(ShiftItemStoredProduct::class, 'shift_item_id'); }
     public function weightControls(): HasMany { return $this->hasMany(ShiftItemWeightControl::class, 'shift_item_id')->orderBy('id'); }
+    public function productHaccps(): HasMany { return $this->hasMany(ShiftItemProductHaccp::class, 'shift_item_id')->orderBy('time'); }
 }
 
