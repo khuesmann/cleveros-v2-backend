@@ -25,6 +25,7 @@ return new class extends Migration {
             $table->dropForeign(['delivery_note_template_id']);
             $table->dropColumn('delivery_note_template_id');
             $table->unsignedBigInteger('ht_sender_name_id')->nullable();
+            $table->foreign('ht_sender_name_id')->references('id')->on('ht_sender_names')->nullOnDelete();
         });
     }
 };
