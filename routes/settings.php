@@ -14,6 +14,7 @@ use App\Http\Controllers\Settings\EmployeeController;
 use App\Http\Controllers\Settings\EmployeePositionController;
 use App\Http\Controllers\Settings\ForwarderController;
 use App\Http\Controllers\Settings\LegalFormController;
+use App\Http\Controllers\Settings\DeliveryNoteTemplateController;
 use App\Http\Controllers\Settings\HtSenderNameController;
 use App\Http\Controllers\Settings\PalletTypeController;
 use App\Http\Controllers\Settings\ProductionLineController;
@@ -54,6 +55,7 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('customers', CustomerController::class);
     Route::apiResource('customer-addresses', CustomerAddressController::class);
     Route::apiResource('ht-sender-names', HtSenderNameController::class);
+    Route::apiResource('delivery-note-templates', DeliveryNoteTemplateController::class);
     Route::apiResource('production-lines', ProductionLineController::class);
     Route::apiResource('recipes', RecipeController::class);
     Route::post('recipes/{recipe}/articles',                   [RecipeArticleController::class, 'store']);

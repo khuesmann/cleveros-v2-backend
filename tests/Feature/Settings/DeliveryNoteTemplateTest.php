@@ -115,9 +115,8 @@ class DeliveryNoteTemplateTest extends TestCase
 
     public function test_can_show_template(): void
     {
-        $id = null;
-        $this->tenant->run(fn () =>
-            $id = DeliveryNoteTemplate::create(['name' => 'ShowMe', 'is_default' => false])->id
+        $id = $this->tenant->run(fn () =>
+            DeliveryNoteTemplate::create(['name' => 'ShowMe', 'is_default' => false])->id
         );
 
         $this->asManager()->getJson("/api/settings/delivery-note-templates/{$id}")
@@ -127,9 +126,8 @@ class DeliveryNoteTemplateTest extends TestCase
 
     public function test_can_update_template(): void
     {
-        $id = null;
-        $this->tenant->run(fn () =>
-            $id = DeliveryNoteTemplate::create(['name' => 'Old', 'is_default' => false])->id
+        $id = $this->tenant->run(fn () =>
+            DeliveryNoteTemplate::create(['name' => 'Old', 'is_default' => false])->id
         );
 
         $this->asManager()->patchJson("/api/settings/delivery-note-templates/{$id}", [
@@ -141,9 +139,8 @@ class DeliveryNoteTemplateTest extends TestCase
 
     public function test_can_delete_template(): void
     {
-        $id = null;
-        $this->tenant->run(fn () =>
-            $id = DeliveryNoteTemplate::create(['name' => 'Temp', 'is_default' => false])->id
+        $id = $this->tenant->run(fn () =>
+            DeliveryNoteTemplate::create(['name' => 'Temp', 'is_default' => false])->id
         );
 
         $this->asManager()->deleteJson("/api/settings/delivery-note-templates/{$id}")
