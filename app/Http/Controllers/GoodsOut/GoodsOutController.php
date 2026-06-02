@@ -16,7 +16,7 @@ class GoodsOutController extends Controller
 {
     private function loadedGoodsOut(GoodsOut $goodsOut): GoodsOut
     {
-        $goodsOut->load(['customerAddress', 'forwarder', 'status', 'htSenderName', 'logs.user', 'products.saleable', 'products.palletType']);
+        $goodsOut->load(['customerAddress', 'forwarder', 'status', 'deliveryNoteTemplate', 'logs.user', 'products.saleable', 'products.palletType']);
 
         $goodsOut->products->each(function ($product) {
             if ($product->saleable instanceof \App\Models\Article) {
@@ -30,7 +30,7 @@ class GoodsOutController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return GoodsOutResource::collection(
-            GoodsOut::with(['customerAddress', 'forwarder', 'htSenderName', 'status', 'products'])
+            GoodsOut::with(['customerAddress', 'forwarder', 'deliveryNoteTemplate', 'status', 'products'])
                 ->latest()
                 ->paginate(25)
         );
@@ -41,11 +41,11 @@ class GoodsOutController extends Controller
         $validated = $request->validate([
             'customer_address_id'   => 'required|integer|exists:customer_addresses,id',
             'forwarder_id'          => 'nullable|integer|exists:forwarders,id',
-            'ht_sender_name_id'     => 'nullable|integer|exists:ht_sender_names,id',
-            'delivery_slip'         => 'nullable|string|max:255',
-            'collection_at'         => 'nullable|date',
-            'delivery_at'           => 'nullable|date',
-            'customer_order_number' => 'nullable|string|max:255',
+            'delivery_note_template_id' => 'nullable|integer|exists:delivery_note_templates,id',
+            'delivery_slip'             => 'nullable|string|max:255',
+            'collection_at'             => 'nullable|date',
+            'delivery_at'               => 'nullable|date',
+            'customer_order_number'     => 'nullable|string|max:255',
         ]);
 
         $openStatus = GoodsOutStatus::where('code', 'open')->firstOrFail();
@@ -53,9 +53,9 @@ class GoodsOutController extends Controller
         $goodsOut = DB::transaction(function () use ($validated, $openStatus, $request) {
             $goodsOut = GoodsOut::create([
                 'customer_address_id'   => $validated['customer_address_id'],
-                'forwarder_id'          => $validated['forwarder_id'] ?? null,
-                'goods_out_status_id'   => $openStatus->id,
-                'ht_sender_name_id'     => $validated['ht_sender_name_id'] ?? null,
+                'forwarder_id'              => $validated['forwarder_id'] ?? null,
+                'goods_out_status_id'       => $openStatus->id,
+                'delivery_note_template_id' => $validated['delivery_note_template_id'] ?? null,
                 'delivery_slip'         => $validated['delivery_slip'] ?? null,
                 'collection_at'         => $validated['collection_at'] ?? null,
                 'delivery_at'           => $validated['delivery_at'] ?? null,
@@ -83,8 +83,8 @@ class GoodsOutController extends Controller
     public function update(Request $request, GoodsOut $goodsOut): JsonResponse
     {
         $validated = $request->validate([
-            'forwarder_id'          => 'nullable|integer|exists:forwarders,id',
-            'ht_sender_name_id'     => 'nullable|integer|exists:ht_sender_names,id',
+            'forwarder_id'              => 'nullable|integer|exists:forwarders,id',
+            'delivery_note_template_id' => 'nullable|integer|exists:delivery_note_templates,id',
             'delivery_slip'         => 'nullable|string|max:255',
             'collection_at'         => 'nullable|date',
             'delivery_at'           => 'nullable|date',

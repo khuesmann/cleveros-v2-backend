@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\DeliveryNoteTemplate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,7 +12,7 @@ class GoodsOut extends Model
 {
     protected $fillable = [
         'customer_address_id', 'forwarder_id', 'goods_out_status_id',
-        'ht_sender_name_id', 'delivery_slip', 'collection_at',
+        'delivery_note_template_id', 'delivery_slip', 'collection_at',
         'delivery_at', 'customer_order_number',
     ];
 
@@ -35,9 +36,9 @@ class GoodsOut extends Model
         return $this->belongsTo(GoodsOutStatus::class, 'goods_out_status_id');
     }
 
-    public function htSenderName(): BelongsTo
+    public function deliveryNoteTemplate(): BelongsTo
     {
-        return $this->belongsTo(HtSenderName::class, 'ht_sender_name_id');
+        return $this->belongsTo(DeliveryNoteTemplate::class, 'delivery_note_template_id');
     }
 
     public function logs(): HasMany
