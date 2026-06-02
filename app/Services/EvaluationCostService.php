@@ -27,7 +27,7 @@ class EvaluationCostService
             $shiftDate = $shift->shift_date->toDateString();
 
             $ingredientCost = $this->computeIngredientCost($shift, $shiftDate, $articleMap, $priceMap);
-            $laborCost      = $this->computeLaborCost($shift);
+            $laborCost      = $shift->labor_cost ?? $this->computeLaborCost($shift);
             $packagingCost  = $this->computePackagingCost($shift);
 
             $product = optional($shift->order)->product;
@@ -42,7 +42,7 @@ class EvaluationCostService
                 'labor_cost'       => $laborCost,
                 'packaging_cost'   => $packagingCost,
                 'total_cost'       => $ingredientCost + $laborCost + $packagingCost,
-                'produced_kg'      => null, // no produced_kg column exists on shift_items
+                'produced_kg'      => $this->computeProducedKg($shift, $product),
             ];
         });
     }
@@ -138,11 +138,17 @@ class EvaluationCostService
 
         // Build articleMap: "{article_name_id}:{supplier_id}" → article_id
         // The collection is already ordered by id asc, so the first match wins (lowest id).
+        // Also add a "{article_name_id}:null" fallback so that ingredient entries with no
+        // supplier specified can still resolve to a price.
         $articleMap = [];
         foreach ($articles as $article) {
             $key = $article->article_name_id . ':' . ($article->supplier_id ?? 'null');
             if (!isset($articleMap[$key])) {
                 $articleMap[$key] = $article->id;
+            }
+            $fallback = $article->article_name_id . ':null';
+            if (!isset($articleMap[$fallback])) {
+                $articleMap[$fallback] = $article->id;
             }
         }
 
@@ -282,25 +288,34 @@ class EvaluationCostService
         return (int) round($amountGrams / 1000 * $pricePerKgInCent);
     }
 
-    private function computeLaborCost(ShiftItem $shift): int
+    public function computeLaborCost(ShiftItem $shift): int
     {
         $cost = 0;
 
+        // Fall back to the shift type's defined hours when an employee has no individual times.
+        $typeStart       = optional($shift->shiftType)->start_time;
+        $typeEnd         = optional($shift->shiftType)->end_time;
+        $typeBreak       = (int) (optional($shift->shiftType)->break_minutes ?? 0);
+
         foreach ($shift->employees as $shiftEmployee) {
-            if ($shiftEmployee->start_time === null || $shiftEmployee->end_time === null) {
+            $startStr = $shiftEmployee->start_time ?? $typeStart;
+            $endStr   = $shiftEmployee->end_time   ?? $typeEnd;
+
+            if ($startStr === null || $endStr === null) {
                 continue;
             }
 
-            $start = Carbon::createFromTimeString($shiftEmployee->start_time);
-            $end   = Carbon::createFromTimeString($shiftEmployee->end_time);
+            $start = Carbon::createFromTimeString($startStr);
+            $end   = Carbon::createFromTimeString($endStr);
 
-            // Handle overnight shifts
             if ($end->lessThanOrEqualTo($start)) {
                 $end->addDay();
             }
 
-            $workMinutes = $start->diffInMinutes($end) - (int) ($shiftEmployee->break_minutes ?? 0);
-            $workMinutes = max(0, $workMinutes);
+            $break       = $shiftEmployee->start_time !== null
+                ? (int) ($shiftEmployee->break_minutes ?? 0)
+                : $typeBreak;
+            $workMinutes = max(0, $start->diffInMinutes($end) - $break);
 
             $hourlyRate = optional(optional($shiftEmployee->employee)->position)->hourly_rate ?? 0;
 
@@ -308,6 +323,18 @@ class EvaluationCostService
         }
 
         return $cost;
+    }
+
+    private function computeProducedKg(ShiftItem $shift, mixed $product): float
+    {
+        // v2-native shifts use shift_item_stored_products with explicit units + kg_per_unit
+        if ($shift->storedProducts->isNotEmpty()) {
+            return (float) $shift->storedProducts->sum(fn ($sp) => $sp->units * (float) $sp->kg_per_unit);
+        }
+
+        // Historical (v1-imported) shifts use order_products with unit count + product weight
+        $weightPerUnit = (float) (optional($product)->weight_primary ?? 0);
+        return $shift->orderProducts->sum('amount') * $weightPerUnit;
     }
 
     private function computePackagingCost(ShiftItem $shift): int

@@ -562,4 +562,72 @@ class EvaluationCostServiceTest extends TestCase
             $this->assertNull($aggregated[0]['cost_per_kg']);
         });
     }
+
+    // -----------------------------------------------------------------------
+    // Stored labor_cost column
+    // -----------------------------------------------------------------------
+
+    public function test_uses_stored_labor_cost_when_present(): void
+    {
+        $this->tenant->run(function () {
+            $shiftType = ShiftType::firstOrCreate(['code' => 'early'], [
+                'name' => 'Early', 'start_time' => '06:00', 'end_time' => '14:00', 'break_minutes' => 30,
+            ]);
+            $completedState = ShiftState::firstOrCreate(['code' => 'completed'], ['name' => 'Completed']);
+
+            $shift = ShiftItem::create([
+                'order_id'       => $this->orderId,
+                'shift_type_id'  => $shiftType->id,
+                'shift_state_id' => $completedState->id,
+                'shift_date'     => '2026-01-01',
+                'labor_cost'     => 99900,
+            ]);
+
+            $shift->load(['order.product', 'orderProducts', 'storedProducts', 'shiftType',
+                          'mixtures.entries', 'fruits.entries', 'brines', 'employees.employee.position']);
+
+            $result = $this->service->computeShiftCosts(collect([$shift]))->first();
+
+            $this->assertSame(99900, $result['labor_cost']);
+        });
+    }
+
+    public function test_falls_back_to_live_calculation_when_labor_cost_null(): void
+    {
+        $this->tenant->run(function () {
+            $shiftType = ShiftType::firstOrCreate(['code' => 'early'], [
+                'name' => 'Early', 'start_time' => '06:00', 'end_time' => '14:00', 'break_minutes' => 30,
+            ]);
+            $completedState = ShiftState::firstOrCreate(['code' => 'completed'], ['name' => 'Completed']);
+
+            $position = EmployeePosition::create(['name' => 'Operator', 'hourly_rate' => 2000]);
+            $employee = Employee::create(['name' => 'Test Worker', 'shift_position_id' => $position->id]);
+            $workStepType = WorkStepType::create(['name' => 'Filling']);
+            $workStep     = WorkStep::create(['name' => 'Fill', 'work_step_type_id' => $workStepType->id]);
+
+            $shift = ShiftItem::create([
+                'order_id'       => $this->orderId,
+                'shift_type_id'  => $shiftType->id,
+                'shift_state_id' => $completedState->id,
+                'shift_date'     => '2026-01-01',
+                'labor_cost'     => null,
+            ]);
+
+            ShiftEmployee::create([
+                'shift_item_id' => $shift->id,
+                'employee_id'   => $employee->id,
+                'work_step_id'  => $workStep->id,
+                'start_time'    => '08:00',
+                'end_time'      => '10:00',
+                'break_minutes' => 0,
+            ]);
+
+            $shift->load(['order.product', 'orderProducts', 'storedProducts', 'shiftType',
+                          'mixtures.entries', 'fruits.entries', 'brines', 'employees.employee.position']);
+
+            $result = $this->service->computeShiftCosts(collect([$shift]))->first();
+
+            $this->assertSame(4000, $result['labor_cost']);
+        });
+    }
 }
