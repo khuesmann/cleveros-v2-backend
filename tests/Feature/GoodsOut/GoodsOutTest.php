@@ -136,4 +136,21 @@ class GoodsOutTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.status.code', 'packed');
     }
+
+    public function test_goods_out_stores_delivery_note_template(): void
+    {
+        $templateId = null;
+        $this->tenant->run(function () use (&$templateId) {
+            $templateId = \App\Models\DeliveryNoteTemplate::create([
+                'name'       => 'Test Template',
+                'is_default' => true,
+            ])->id;
+        });
+
+        $this->asManager()->postJson('/api/goods-out', [
+            'customer_address_id'       => $this->customerAddressId,
+            'delivery_note_template_id' => $templateId,
+        ])->assertStatus(201)
+          ->assertJsonPath('data.delivery_note_template_id', $templateId);
+    }
 }
