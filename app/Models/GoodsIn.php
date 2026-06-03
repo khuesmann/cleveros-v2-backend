@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\DeliveryNoteTemplate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,7 @@ class GoodsIn extends Model
     protected $fillable = [
         'supplier_id', 'status_id', 'delivery_date',
         'planned_delivery_date', 'delivery_slip', 'comment', 'order_id',
+        'delivery_note_template_id',
     ];
 
     protected $casts = [
@@ -36,5 +38,10 @@ class GoodsIn extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(GoodsInLog::class, 'goods_in_id')->latest();
+    }
+
+    public function deliveryNoteTemplate(): BelongsTo
+    {
+        return $this->belongsTo(DeliveryNoteTemplate::class, 'delivery_note_template_id');
     }
 }

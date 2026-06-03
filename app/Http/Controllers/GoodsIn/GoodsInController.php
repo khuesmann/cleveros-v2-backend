@@ -19,7 +19,7 @@ class GoodsInController extends Controller
 {
     private function loadedGoodsIn(GoodsIn $goodsIn): GoodsIn
     {
-        return $goodsIn->load(['supplier', 'status', 'articles.article.articleName', 'logs']);
+        return $goodsIn->load(['supplier', 'status', 'articles.article.articleName', 'logs', 'deliveryNoteTemplate']);
     }
 
     private function upsertArticlePrice(GoodsIn $goodsIn, GoodsInArticle $article, float $pricePerUnit): void
@@ -55,6 +55,7 @@ class GoodsInController extends Controller
     {
         $validated = $request->validate([
             'supplier_id'                       => 'required|integer|exists:suppliers,id',
+            'delivery_note_template_id'         => 'nullable|integer|exists:delivery_note_templates,id',
             'planned_delivery_date'             => 'nullable|date',
             'delivery_date'                     => 'nullable|date',
             'delivery_slip'                     => 'nullable|string|max:255',
@@ -72,12 +73,13 @@ class GoodsInController extends Controller
 
         $goodsIn = DB::transaction(function () use ($validated, $openStatus, $request) {
             $goodsIn = GoodsIn::create([
-                'supplier_id'           => $validated['supplier_id'],
-                'status_id'             => $openStatus->id,
-                'planned_delivery_date' => $validated['planned_delivery_date'] ?? null,
-                'delivery_date'         => $validated['delivery_date'] ?? null,
-                'delivery_slip'         => $validated['delivery_slip'] ?? null,
-                'comment'               => $validated['comment'] ?? null,
+                'supplier_id'               => $validated['supplier_id'],
+                'status_id'                 => $openStatus->id,
+                'planned_delivery_date'     => $validated['planned_delivery_date'] ?? null,
+                'delivery_date'             => $validated['delivery_date'] ?? null,
+                'delivery_slip'             => $validated['delivery_slip'] ?? null,
+                'comment'                   => $validated['comment'] ?? null,
+                'delivery_note_template_id' => $validated['delivery_note_template_id'] ?? null,
             ]);
 
             foreach ($validated['articles'] ?? [] as $item) {
@@ -113,10 +115,11 @@ class GoodsInController extends Controller
     public function update(Request $request, GoodsIn $goodsIn): JsonResponse
     {
         $validated = $request->validate([
-            'planned_delivery_date' => 'nullable|date',
-            'delivery_date'         => 'nullable|date',
-            'delivery_slip'         => 'nullable|string|max:255',
-            'comment'               => 'nullable|string',
+            'delivery_note_template_id' => 'nullable|integer|exists:delivery_note_templates,id',
+            'planned_delivery_date'     => 'nullable|date',
+            'delivery_date'             => 'nullable|date',
+            'delivery_slip'             => 'nullable|string|max:255',
+            'comment'                   => 'nullable|string',
         ]);
 
         $goodsIn->update($validated);

@@ -8,6 +8,7 @@ use App\Models\ArticleName;
 use App\Models\ArticleSubType;
 use App\Models\ArticleType;
 use App\Models\Central\Tenant;
+use App\Models\DeliveryNoteTemplate;
 use App\Models\GoodsIn;
 use App\Models\GoodsInStatus;
 use App\Models\Role;
@@ -138,6 +139,40 @@ class GoodsInTest extends TestCase
             'comment'       => 'Arrived on time',
         ])->assertStatus(200)
           ->assertJsonPath('data.delivery_slip', 'SLIP-12345');
+    }
+
+    public function test_store_accepts_delivery_note_template_id(): void
+    {
+        $templateId = null;
+        $this->tenant->run(function () use (&$templateId) {
+            $templateId = DeliveryNoteTemplate::create(['name' => 'Main', 'is_default' => false])->id;
+        });
+
+        $response = $this->asManager()->postJson('/api/goods-in', [
+            'supplier_id'                => $this->supplierId,
+            'delivery_note_template_id'  => $templateId,
+        ]);
+
+        $response->assertStatus(201)
+            ->assertJsonPath('data.delivery_note_template_id', $templateId);
+    }
+
+    public function test_update_accepts_delivery_note_template_id(): void
+    {
+        $id = null;
+        $templateId = null;
+        $this->tenant->run(function () use (&$id, &$templateId) {
+            $id = GoodsIn::create([
+                'supplier_id' => $this->supplierId,
+                'status_id'   => $this->openStatusId,
+            ])->id;
+            $templateId = DeliveryNoteTemplate::create(['name' => 'Main', 'is_default' => false])->id;
+        });
+
+        $this->asManager()->patchJson("/api/goods-in/{$id}", [
+            'delivery_note_template_id' => $templateId,
+        ])->assertStatus(200)
+          ->assertJsonPath('data.delivery_note_template_id', $templateId);
     }
 
     public function test_can_delete_goods_in(): void
