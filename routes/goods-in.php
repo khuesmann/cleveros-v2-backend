@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GoodsIn\GoodsInController;
 use App\Http\Controllers\GoodsIn\GoodsInArticleTraceController;
+use App\Http\Controllers\GoodsIn\GoodsInBestellungController;
 use App\Http\Controllers\GoodsIn\GoodsInTraceController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,4 +19,5 @@ Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('goods-in'
     Route::delete('/{goodsIn}/articles/{article}',   [GoodsInController::class, 'removeArticle']);
     Route::get('/{goodsIn}/trace',              [GoodsInTraceController::class, 'show']);
     Route::get('/{goodsIn}/articles/{goodsInArticle}/trace', [GoodsInArticleTraceController::class, 'show']);
+    Route::get('/{goodsIn}/bestellung', [GoodsInBestellungController::class, 'print']);
 });
