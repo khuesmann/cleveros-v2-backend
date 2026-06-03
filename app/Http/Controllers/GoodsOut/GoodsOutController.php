@@ -118,7 +118,7 @@ class GoodsOutController extends Controller
             }
         });
 
-        $template = $goodsOut->deliveryNoteTemplate;
+        $template = clone $goodsOut->deliveryNoteTemplate;
         $template->sender_address_line  = TemplateVariable::resolve($template->sender_address_line  ?? '');
         $template->right_column_content = TemplateVariable::resolve($template->right_column_content ?? '');
         $template->info_text            = TemplateVariable::resolve($template->info_text            ?? '');

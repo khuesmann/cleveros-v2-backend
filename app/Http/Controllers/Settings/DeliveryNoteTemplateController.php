@@ -122,12 +122,13 @@ class DeliveryNoteTemplateController extends Controller
             'pallets'      => 1,
         ];
 
-        $deliveryNoteTemplate->sender_address_line  = TemplateVariable::resolve($deliveryNoteTemplate->sender_address_line  ?? '');
-        $deliveryNoteTemplate->right_column_content = TemplateVariable::resolve($deliveryNoteTemplate->right_column_content ?? '');
-        $deliveryNoteTemplate->info_text            = TemplateVariable::resolve($deliveryNoteTemplate->info_text            ?? '');
+        $resolved = clone $deliveryNoteTemplate;
+        $resolved->sender_address_line  = TemplateVariable::resolve($deliveryNoteTemplate->sender_address_line  ?? '');
+        $resolved->right_column_content = TemplateVariable::resolve($deliveryNoteTemplate->right_column_content ?? '');
+        $resolved->info_text            = TemplateVariable::resolve($deliveryNoteTemplate->info_text            ?? '');
 
         $pdf = Pdf::loadView('print.delivery-note-preview.index', [
-            'template' => $deliveryNoteTemplate,
+            'template' => $resolved,
             'logoPath' => $logoPath,
             'fake'     => $fake,
         ]);
