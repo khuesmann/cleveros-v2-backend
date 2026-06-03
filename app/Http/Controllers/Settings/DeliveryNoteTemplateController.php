@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Settings\DeliveryNoteTemplateResource;
 use App\Models\DeliveryNoteTemplate;
+use App\Models\TemplateVariable;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -120,6 +121,10 @@ class DeliveryNoteTemplateController extends Controller
             'total_weight' => 225.00,
             'pallets'      => 1,
         ];
+
+        $deliveryNoteTemplate->sender_address_line  = TemplateVariable::resolve($deliveryNoteTemplate->sender_address_line  ?? '');
+        $deliveryNoteTemplate->right_column_content = TemplateVariable::resolve($deliveryNoteTemplate->right_column_content ?? '');
+        $deliveryNoteTemplate->info_text            = TemplateVariable::resolve($deliveryNoteTemplate->info_text            ?? '');
 
         $pdf = Pdf::loadView('print.delivery-note-preview.index', [
             'template' => $deliveryNoteTemplate,

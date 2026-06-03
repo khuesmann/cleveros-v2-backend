@@ -7,6 +7,7 @@ use App\Http\Resources\GoodsOut\GoodsOutResource;
 use App\Models\GoodsOut;
 use App\Models\GoodsOutLog;
 use App\Models\GoodsOutStatus;
+use App\Models\TemplateVariable;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -118,6 +119,9 @@ class GoodsOutController extends Controller
         });
 
         $template = $goodsOut->deliveryNoteTemplate;
+        $template->sender_address_line  = TemplateVariable::resolve($template->sender_address_line  ?? '');
+        $template->right_column_content = TemplateVariable::resolve($template->right_column_content ?? '');
+        $template->info_text            = TemplateVariable::resolve($template->info_text            ?? '');
         $logoPath = $template->logo_path
             ? Storage::disk('public')->path($template->logo_path)
             : null;
