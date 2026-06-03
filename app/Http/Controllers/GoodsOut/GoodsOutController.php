@@ -7,10 +7,10 @@ use App\Http\Resources\GoodsOut\GoodsOutResource;
 use App\Models\GoodsOut;
 use App\Models\GoodsOutLog;
 use App\Models\GoodsOutStatus;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
@@ -110,7 +110,7 @@ class GoodsOutController extends Controller
             return response()->json(['message' => 'No delivery note template assigned.'], 422);
         }
 
-        $goodsOut->load(['deliveryNoteTemplate', 'customerAddress', 'products.palletType', 'products.saleable']);
+        $goodsOut->load(['deliveryNoteTemplate', 'customerAddress', 'forwarder', 'products.palletType', 'products.saleable']);
         $goodsOut->products->each(function ($gop) {
             if ($gop->saleable instanceof \App\Models\Article) {
                 $gop->saleable->load('articleName');
@@ -129,6 +129,10 @@ class GoodsOutController extends Controller
 
         foreach ($goodsOut->products->sortBy('sequence_number') as $gop) {
             $saleable = $gop->saleable;
+
+            if (! $saleable) {
+                continue;
+            }
 
             if ($saleable instanceof \App\Models\Product) {
                 $name   = $saleable ? "{$saleable->product_number} — {$saleable->name}" : '—';
@@ -172,9 +176,12 @@ class GoodsOutController extends Controller
             'totals'   => $totals,
         ]);
 
-        $filename = $goodsOut->delivery_slip
-            ? "lieferschein-{$goodsOut->delivery_slip}.pdf"
-            : "lieferschein-{$goodsOut->id}.pdf";
+        if ($goodsOut->delivery_slip) {
+            $slip     = str_replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], '-', $goodsOut->delivery_slip);
+            $filename = "lieferschein-{$slip}.pdf";
+        } else {
+            $filename = "lieferschein-{$goodsOut->id}.pdf";
+        }
 
         return $pdf->download($filename);
     }
