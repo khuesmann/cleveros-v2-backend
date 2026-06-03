@@ -1,0 +1,227 @@
+{
+  "main": {
+    "id": "2b5b9fc026d44053",
+    "type": "split",
+    "children": [
+      {
+        "id": "c9e4b025ddcfceda",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "482cd4e27fc8ebac",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "Welcome.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Welcome"
+            }
+          }
+        ]
+      },
+      {
+        "id": "ccd76ed266e46c43",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "15d52d541c2f0524",
+            "type": "leaf",
+            "state": {
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "a2f48ba9bb5edaa8",
+    "type": "split",
+    "children": [
+      {
+        "id": "6bbc3dc6b4062e28",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "604e1b16dee45b2b",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "848814d46a865ae9",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "6c0ff9b5edfd15a1",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {},
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "b5ef221418090dc3",
+    "type": "split",
+    "children": [
+      {
+        "id": "f2e7d9154a057d8b",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "24597e3c82f9444f",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Welcome.md",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks for Welcome"
+            }
+          },
+          {
+            "id": "966fe58f469f9436",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Welcome.md",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links from Welcome"
+            }
+          },
+          {
+            "id": "3e8284ddd568f9b7",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "b031e0c36d2e8242",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "2a618bfe9062bab3",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Welcome.md",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline of Welcome"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "15d52d541c2f0524",
+  "lastOpenFiles": [
+    "Clever OS v2/Domain — Goods In.md",
+    "Clever OS v2/Service — EvaluationCostService.md",
+    "Clever OS v2/Service — EvaluationCostService.md.tmp.131398.3200c413ab67",
+    "Welcome.md",
+    "Clever OS v2/Domain — Evaluation.md",
+    "Clever OS v2/Domain — Evaluation.md.tmp.131398.2afb209a29ec",
+    "Clever OS v2/Domain — Warehouse.md",
+    "Clever OS v2/Domain — Warehouse.md.tmp.131398.858977fad0fe",
+    "Clever OS v2/Domain — Settings.md",
+    "Clever OS v2/Domain — Settings.md.tmp.131398.7356c69cb3de",
+    "Clever OS v2/Domain — Shifts.md",
+    "Clever OS v2/Domain — Shifts.md.tmp.131398.3da788994f5c",
+    "Clever OS v2/Domain — Orders.md",
+    "Clever OS v2/Domain — Orders.md.tmp.131398.aaf6d64d3502",
+    "Clever OS v2/Domain — Goods Out.md",
+    "Clever OS v2/Domain — Goods Out.md.tmp.131398.ba3ed5947140",
+    "Clever OS v2/Domain — Admin & Multi-Tenancy.md.tmp.131398.b6b9c05e497c",
+    "Clever OS v2/Domain — Auth & Access.md.tmp.131398.aac642120c08",
+    "Clever OS v2/Domain — Goods In.md.tmp.131398.78d3423a2f6c",
+    "Clever OS v2/Domain — Admin & Multi-Tenancy.md",
+    "Clever OS v2/Domain — Auth & Access.md",
+    "Clever OS v2/00 — Module Overview.md"
+  ]
+}
