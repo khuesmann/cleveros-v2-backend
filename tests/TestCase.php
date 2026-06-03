@@ -21,5 +21,13 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::tearDown();
+
+        // Remove SQLite tenant DB files from whichever path phpunit.xml configures
+        // (TENANT_DB_PATH=/tmp in CI; database/ locally). Individual setUp methods
+        // only glob database_path(), which is wrong when TENANT_DB_PATH differs.
+        $tenantDbPath = rtrim((string) env('TENANT_DB_PATH', database_path('')), '/\\');
+        collect(glob($tenantDbPath . DIRECTORY_SEPARATOR . 'tenant*'))
+            ->filter(fn ($p) => is_file($p))
+            ->each(fn ($p) => @unlink($p));
     }
 }
