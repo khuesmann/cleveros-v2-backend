@@ -33,7 +33,7 @@ GET /api/goods-out/{goodsOut}/delivery-note
    - `weight` — `ordered_amount × saleable.weight_primary × (saleable.weight_conversion ?? 1)`, rounded to 2 decimal places
 4. Compute totals: `total_units`, `total_weight`, `total_pallets` (sum of `ceil(ordered_amount / units_per_pallet)` where `units_per_pallet > 0`).
 5. Resolve logo absolute path from `Storage::disk('public')->path($template->logo_path)`.
-6. Load view `print.delivery-note.index` with all data, render via `Pdf::loadView(...)` and return `$pdf->download("lieferschein-{$goodsOut->id}.pdf")`.
+6. Load view `print.delivery-note.index` with all data, render via `Pdf::loadView(...)` and return `$pdf->download("lieferschein-{$goodsOut->delivery_slip}.pdf")`. If `delivery_slip` is null, fall back to `"lieferschein-{$goodsOut->id}.pdf"`.
 
 **New Blade template**: `resources/views/print/delivery-note/index.blade.php`
 
@@ -64,7 +64,7 @@ async function downloadDeliveryNote() {
     const url  = URL.createObjectURL(blob)
     const a    = document.createElement('a')
     a.href     = url
-    a.download = `lieferschein-${id}.pdf`
+    a.download = `lieferschein-${goodsOut.value!.delivery_slip ?? id}.pdf`
     a.click()
     URL.revokeObjectURL(url)
   } catch (e: any) {
