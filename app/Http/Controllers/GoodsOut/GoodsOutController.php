@@ -10,7 +10,9 @@ use App\Models\GoodsOutStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class GoodsOutController extends Controller
 {
@@ -100,6 +102,81 @@ class GoodsOutController extends Controller
     {
         $goodsOut->delete();
         return response()->json(null, 204);
+    }
+
+    public function downloadDeliveryNote(GoodsOut $goodsOut): \Symfony\Component\HttpFoundation\Response
+    {
+        if (! $goodsOut->delivery_note_template_id) {
+            return response()->json(['message' => 'No delivery note template assigned.'], 422);
+        }
+
+        $goodsOut->load(['deliveryNoteTemplate', 'customerAddress', 'products.palletType', 'products.saleable']);
+        $goodsOut->products->each(function ($gop) {
+            if ($gop->saleable instanceof \App\Models\Article) {
+                $gop->saleable->load('articleName');
+            }
+        });
+
+        $template = $goodsOut->deliveryNoteTemplate;
+        $logoPath = $template->logo_path
+            ? Storage::disk('public')->path($template->logo_path)
+            : null;
+
+        $rows         = [];
+        $totalUnits   = 0;
+        $totalWeight  = 0.0;
+        $totalPallets = 0;
+
+        foreach ($goodsOut->products->sortBy('sequence_number') as $gop) {
+            $saleable = $gop->saleable;
+
+            if ($saleable instanceof \App\Models\Product) {
+                $name   = $saleable ? "{$saleable->product_number} — {$saleable->name}" : '—';
+                $weight = $gop->ordered_amount * ($saleable?->weight_primary ?? 0);
+            } else {
+                $name   = $saleable
+                    ? "{$saleable->article_number} — " . ($saleable->articleName?->name ?? '?')
+                    : '—';
+                $weight = $gop->ordered_amount
+                    * ($saleable?->weight_primary ?? 0)
+                    * ($saleable?->weight_conversion ?? 1);
+            }
+
+            $pallets = $gop->units_per_pallet > 0
+                ? (int) ceil($gop->ordered_amount / $gop->units_per_pallet)
+                : 0;
+
+            $rows[] = [
+                'pos'    => $gop->sequence_number,
+                'name'   => $name,
+                'units'  => $gop->ordered_amount,
+                'weight' => round($weight, 2),
+            ];
+
+            $totalUnits   += $gop->ordered_amount;
+            $totalWeight  += $weight;
+            $totalPallets += $pallets;
+        }
+
+        $totals = [
+            'units'   => $totalUnits,
+            'weight'  => round($totalWeight, 2),
+            'pallets' => $totalPallets,
+        ];
+
+        $pdf = Pdf::loadView('print.delivery-note.index', [
+            'goodsOut' => $goodsOut,
+            'template' => $template,
+            'logoPath' => $logoPath,
+            'rows'     => $rows,
+            'totals'   => $totals,
+        ]);
+
+        $filename = $goodsOut->delivery_slip
+            ? "lieferschein-{$goodsOut->delivery_slip}.pdf"
+            : "lieferschein-{$goodsOut->id}.pdf";
+
+        return $pdf->download($filename);
     }
 
     public function advance(Request $request, GoodsOut $goodsOut): JsonResponse

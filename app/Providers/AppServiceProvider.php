@@ -3,6 +3,9 @@
 namespace App\Providers;
 
 use App\Http\ResponseFactory;
+use App\Models\Article;
+use App\Models\Product;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Relation::morphMap([
+            'product' => Product::class,
+            'article' => Article::class,
+        ]);
     }
 }
