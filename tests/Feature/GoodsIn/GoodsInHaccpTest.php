@@ -9,6 +9,7 @@ use App\Models\ArticleSubType;
 use App\Models\ArticleType;
 use App\Models\Central\Tenant;
 use App\Models\GoodsIn;
+use App\Models\GoodsInArticle;
 use App\Models\GoodsInHaccp;
 use App\Models\GoodsInStatus;
 use App\Models\Role;
@@ -170,5 +171,47 @@ class GoodsInHaccpTest extends TestCase
 
         $this->asManager()->deleteJson("/api/goods-in/{$goodsInId}/haccp")
             ->assertStatus(404);
+    }
+
+    public function test_pdf_returns_404_when_no_haccp(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+
+        $this->asManager()->get("/api/goods-in/{$goodsInId}/haccp/pdf")
+            ->assertStatus(404);
+    }
+
+    public function test_pdf_returns_pdf_when_haccp_exists(): void
+    {
+        $goodsInId = null;
+        $this->tenant->run(function () use (&$goodsInId) {
+            $goodsIn = GoodsIn::create([
+                'supplier_id'   => $this->supplierId,
+                'status_id'     => $this->openStatusId,
+                'delivery_date' => '2026-06-08',
+                'delivery_slip' => 'LS-001',
+            ]);
+            GoodsInArticle::create([
+                'goods_in_id'            => $goodsIn->id,
+                'article_id'             => $this->articleId,
+                'amount_of_units'        => 10,
+                'delivered_quantity'     => 250,
+                'units_per_storage_area' => 1,
+            ]);
+            $goodsInId = $goodsIn->id;
+        });
+
+        $this->asManager()->putJson(
+            "/api/goods-in/{$goodsInId}/haccp",
+            $this->haccpPayload()
+        );
+
+        $response = $this->asManager()->get("/api/goods-in/{$goodsInId}/haccp/pdf");
+
+        $response->assertStatus(200);
+        $this->assertStringContainsString(
+            'application/pdf',
+            $response->headers->get('Content-Type')
+        );
     }
 }
