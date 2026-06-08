@@ -134,6 +134,8 @@ class GoodsInHaccpTest extends TestCase
 
         $response->assertStatus(200)
             ->assertJsonPath('data.haccp.temperature_cargo', '6.10');
+
+        $this->tenant->run(fn () => $this->assertDatabaseCount('goods_in_haccps', 1));
     }
 
     public function test_upsert_defaults_supplier_from_goods_in(): void
