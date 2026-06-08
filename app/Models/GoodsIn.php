@@ -6,6 +6,7 @@ use App\Models\DeliveryNoteTemplate;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GoodsIn extends Model
 {
@@ -43,5 +44,10 @@ class GoodsIn extends Model
     public function deliveryNoteTemplate(): BelongsTo
     {
         return $this->belongsTo(DeliveryNoteTemplate::class, 'delivery_note_template_id');
+    }
+
+    public function haccp(): HasOne
+    {
+        return $this->hasOne(GoodsInHaccp::class, 'goods_in_id');
     }
 }

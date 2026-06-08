@@ -19,7 +19,7 @@ class GoodsInController extends Controller
 {
     private function loadedGoodsIn(GoodsIn $goodsIn): GoodsIn
     {
-        return $goodsIn->load(['supplier', 'status', 'articles.article.articleName', 'logs', 'deliveryNoteTemplate']);
+        return $goodsIn->load(['supplier', 'status', 'articles.article.articleName', 'logs', 'deliveryNoteTemplate', 'haccp.supplier']);
     }
 
     private function upsertArticlePrice(GoodsIn $goodsIn, GoodsInArticle $article, float $pricePerUnit): void
@@ -38,7 +38,7 @@ class GoodsInController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = GoodsIn::with(['supplier', 'status'])->latest();
+        $query = GoodsIn::with(['supplier', 'status'])->withCount('articles')->latest();
 
         if ($search = $request->query('search')) {
             $query->where(function ($q) use ($search) {
