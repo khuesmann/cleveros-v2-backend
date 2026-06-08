@@ -45,7 +45,7 @@
         @foreach($goodsIn->articles as $i => $article)
         <tr>
             <td>{{ $i + 1 }}</td>
-            <td>{{ $article->article->articleName->name }}</td>
+            <td>{{ $article->article->articleName?->name ?? '—' }}</td>
             <td>
                 {{ $article->delivered_quantity }} {{ $article->article->weight_unit }}
                 @if($article->article->packagingName)
@@ -89,8 +89,8 @@
 
 <table class="footer-tbl">
     <tr>
-        <td>Datum: <u>{{ $haccp->updated_at->format('d.m.Y') }}</u></td>
-        <td>Uhrzeit: <u>{{ $haccp->updated_at->format('H:i') }}</u></td>
+        <td>Datum: <u>{{ $haccp->updated_at?->format('d.m.Y') ?? '—' }}</u></td>
+        <td>Uhrzeit: <u>{{ $haccp->updated_at?->format('H:i') ?? '—' }}</u></td>
         <td>Mitarbeiter: <u>{{ $haccp->user?->name ?? '—' }}</u></td>
     </tr>
 </table>

@@ -209,9 +209,7 @@ class GoodsInHaccpTest extends TestCase
         $response = $this->asManager()->get("/api/goods-in/{$goodsInId}/haccp/pdf");
 
         $response->assertStatus(200);
-        $this->assertStringContainsString(
-            'application/pdf',
-            $response->headers->get('Content-Type')
-        );
+        $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 }
