@@ -107,4 +107,66 @@ class GoodsInHaccpTest extends TestCase
             ->assertStatus(200)
             ->assertJsonPath('data.haccp', null);
     }
+
+    public function test_can_create_haccp(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+
+        $response = $this->asManager()->putJson(
+            "/api/goods-in/{$goodsInId}/haccp",
+            $this->haccpPayload()
+        );
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.haccp.temperature_cargo', '4.50')
+            ->assertJsonPath('data.haccp.view_control.is_truck_clean', true);
+    }
+
+    public function test_can_update_haccp(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+        $this->asManager()->putJson("/api/goods-in/{$goodsInId}/haccp", $this->haccpPayload());
+
+        $response = $this->asManager()->putJson(
+            "/api/goods-in/{$goodsInId}/haccp",
+            array_merge($this->haccpPayload(), ['temperature_cargo' => 6.1])
+        );
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.haccp.temperature_cargo', '6.10');
+    }
+
+    public function test_upsert_defaults_supplier_from_goods_in(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+
+        $response = $this->asManager()->putJson(
+            "/api/goods-in/{$goodsInId}/haccp",
+            $this->haccpPayload()
+        );
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.haccp.supplier_id', $this->supplierId);
+    }
+
+    public function test_can_delete_haccp(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+        $this->asManager()->putJson("/api/goods-in/{$goodsInId}/haccp", $this->haccpPayload());
+
+        $this->asManager()->deleteJson("/api/goods-in/{$goodsInId}/haccp")
+            ->assertStatus(204);
+
+        $this->tenant->run(function () use ($goodsInId) {
+            $this->assertDatabaseMissing('goods_in_haccps', ['goods_in_id' => $goodsInId]);
+        });
+    }
+
+    public function test_delete_returns_404_when_no_haccp(): void
+    {
+        $goodsInId = $this->makeGoodsIn();
+
+        $this->asManager()->deleteJson("/api/goods-in/{$goodsInId}/haccp")
+            ->assertStatus(404);
+    }
 }
