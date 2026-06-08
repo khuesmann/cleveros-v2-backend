@@ -9,7 +9,6 @@ use App\Models\ArticleSubType;
 use App\Models\ArticleType;
 use App\Models\Central\Tenant;
 use App\Models\GoodsIn;
-use App\Models\GoodsInArticle;
 use App\Models\GoodsInHaccp;
 use App\Models\GoodsInStatus;
 use App\Models\Role;

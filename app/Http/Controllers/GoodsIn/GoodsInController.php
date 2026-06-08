@@ -38,7 +38,7 @@ class GoodsInController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        $query = GoodsIn::with(['supplier', 'status'])->withCount('articles')->latest();
+        $query = GoodsIn::with(['supplier', 'status'])->latest();
 
         if ($search = $request->query('search')) {
             $query->where(function ($q) use ($search) {
