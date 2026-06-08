@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\GoodsIn;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompanySetting;
 use App\Models\DeliveryNoteTemplate;
 use App\Models\GoodsIn;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -29,8 +30,9 @@ class GoodsInBestellungController extends Controller
             return response()->json(['message' => 'No delivery note template assigned.'], 422);
         }
 
-        $logoPath = $template->logo_path
-            ? Storage::disk('public')->path($template->logo_path)
+        $companySetting = CompanySetting::getInstance();
+        $logoPath = $companySetting->logo_path
+            ? Storage::disk('public')->path($companySetting->logo_path)
             : null;
 
         $rows = $goodsIn->articles->values()->map(function ($item, $index) {

@@ -9,6 +9,7 @@ use App\Models\ArticlePackagingName;
 use App\Models\ArticleSubType;
 use App\Models\ArticleType;
 use App\Models\Central\Tenant;
+use App\Models\CompanySetting;
 use App\Models\DeliveryNoteTemplate;
 use App\Models\GoodsIn;
 use App\Models\GoodsInArticle;
@@ -17,6 +18,8 @@ use App\Models\Role;
 use App\Models\Supplier;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class GoodsInBestellungTest extends TestCase
@@ -141,5 +144,36 @@ class GoodsInBestellungTest extends TestCase
         $this->asManager()->get("/api/goods-in/{$goodsInId}/bestellung")
             ->assertStatus(422)
             ->assertJsonPath('message', 'No delivery note template assigned.');
+    }
+
+    public function test_uses_company_logo_when_set(): void
+    {
+        Storage::fake('public');
+
+        $goodsInId = null;
+        $this->tenant->run(function () use (&$goodsInId) {
+            $logo = UploadedFile::fake()->image('company-logo.png');
+            $path = Storage::disk('public')->putFileAs('tenants/test/company', $logo, 'logo.png');
+            CompanySetting::firstOrCreate([])->update(['logo_path' => $path]);
+
+            DeliveryNoteTemplate::create(['name' => 'Default', 'is_default' => true]);
+            $goodsIn = GoodsIn::create([
+                'supplier_id'           => $this->supplierId,
+                'status_id'             => $this->openStatusId,
+                'planned_delivery_date' => '2026-06-10',
+            ]);
+            GoodsInArticle::create([
+                'goods_in_id'            => $goodsIn->id,
+                'article_id'             => $this->articleId,
+                'amount_of_units'        => 10,
+                'delivered_quantity'     => 250,
+                'units_per_storage_area' => 1,
+            ]);
+            $goodsInId = $goodsIn->id;
+        });
+
+        $response = $this->asManager()->get("/api/goods-in/{$goodsInId}/bestellung");
+        $response->assertStatus(200);
+        $this->assertStringContainsString('application/pdf', $response->headers->get('Content-Type'));
     }
 }
