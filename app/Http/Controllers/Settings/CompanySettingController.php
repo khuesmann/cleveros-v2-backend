@@ -25,7 +25,7 @@ class CompanySettingController extends Controller
             'zip'          => 'nullable|string|max:20',
             'country'      => 'nullable|string|max:255',
             'phone'        => 'nullable|string|max:100',
-            'email'        => 'nullable|string|max:255',
+            'email'        => 'nullable|email|max:255',
             'vat_number'   => 'nullable|string|max:100',
             'website'      => 'nullable|string|max:255',
             'logo'         => 'nullable|file|mimes:jpg,jpeg,png,svg|max:2048',

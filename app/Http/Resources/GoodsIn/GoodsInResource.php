@@ -17,6 +17,7 @@ class GoodsInResource extends JsonResource
             'planned_delivery_date'      => $this->planned_delivery_date?->toDateString(),
             'delivery_slip'              => $this->delivery_slip,
             'comment'                    => $this->comment,
+            'articles_count'             => $this->whenCounted('articles'),
             'supplier'                   => SupplierResource::make($this->whenLoaded('supplier')),
             'status'                     => GoodsInStatusResource::make($this->whenLoaded('status')),
             'articles'                   => GoodsInArticleResource::collection($this->whenLoaded('articles')),
