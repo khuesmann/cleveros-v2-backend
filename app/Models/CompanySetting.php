@@ -16,6 +16,7 @@ class CompanySetting extends Model
         'email',
         'vat_number',
         'website',
+        'logo_path',
     ];
 
     public static function getInstance(): static

@@ -29,6 +29,7 @@ use App\Http\Controllers\Settings\UserController;
 use App\Http\Controllers\Settings\WarehouseController;
 use App\Http\Controllers\Settings\WorkStepController;
 use App\Http\Controllers\Settings\WorkStepTypeController;
+use App\Http\Controllers\Settings\CompanySettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->group(function () {
@@ -68,4 +69,6 @@ Route::middleware(['auth:sanctum', 'role:manager,admin'])->prefix('settings')->g
     Route::apiResource('products', ProductController::class);
     Route::post('products/{product}/work-steps',                     [ProductWorkStepController::class, 'store']);
     Route::delete('products/{product}/work-steps/{productWorkStep}', [ProductWorkStepController::class, 'destroy']);
+    Route::get('company',  [CompanySettingController::class, 'show']);
+    Route::post('company', [CompanySettingController::class, 'update']);
 });
