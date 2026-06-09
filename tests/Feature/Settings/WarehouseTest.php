@@ -166,6 +166,35 @@ class WarehouseTest extends TestCase
             ->assertJsonPath('data.0.location', '12 Industrial Rd, Berlin');
     }
 
+    public function test_can_save_and_retrieve_spacers(): void
+    {
+        $response = $this->asManager()->postJson('/api/settings/warehouses/update', [
+            'warehouses' => [
+                [
+                    'id'          => null,
+                    'slug'        => 'spacer-wh',
+                    'name'        => 'Spacer WH',
+                    'sort_number' => 1,
+                    'is_external' => false,
+                    'location'    => null,
+                    'spacers'     => ['rows' => [1, 3], 'cols' => [2]],
+                    'rows'        => [],
+                ],
+            ],
+        ]);
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.0.spacers.rows.0', 1)
+            ->assertJsonPath('data.0.spacers.rows.1', 3)
+            ->assertJsonPath('data.0.spacers.cols.0', 2);
+
+        $this->tenant->run(function () {
+            $this->assertDatabaseHas('warehouses', ['slug' => 'spacer-wh']);
+            $wh = \App\Models\Warehouse::where('slug', 'spacer-wh')->first();
+            $this->assertEquals(['rows' => [1, 3], 'cols' => [2]], $wh->spacers);
+        });
+    }
+
     public function test_can_create_warehouse_with_location_and_slot_code(): void
     {
         $response = $this->asManager()->postJson('/api/settings/warehouses/update', [

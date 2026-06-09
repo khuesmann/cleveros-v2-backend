@@ -22,6 +22,7 @@ class WarehouseController extends Controller
                 'rows.columns.slots.items',
                 'rows.columns.slots.items.item' => fn ($m) => $m->morphWith([
                     \App\Models\GoodsInArticle::class => ['article.articleName.subType'],
+                    \App\Models\OrderProduct::class   => ['shiftItem'],
                 ]),
             ]);
         } else {
@@ -45,6 +46,11 @@ class WarehouseController extends Controller
             'warehouses.*.sort_number'                            => 'required|integer',
             'warehouses.*.is_external'                            => 'required|boolean',
             'warehouses.*.location'                               => 'nullable|string|max:500',
+            'warehouses.*.spacers'                                => 'nullable|array',
+            'warehouses.*.spacers.rows'                           => 'nullable|array',
+            'warehouses.*.spacers.rows.*'                         => 'integer|min:0',
+            'warehouses.*.spacers.cols'                           => 'nullable|array',
+            'warehouses.*.spacers.cols.*'                         => 'integer|min:0',
             'warehouses.*.rows'                                   => 'array',
             'warehouses.*.rows.*.id'                              => 'nullable|integer',
             'warehouses.*.rows.*.name'                            => 'required|string|max:255',
@@ -73,6 +79,7 @@ class WarehouseController extends Controller
                 'sort_number' => $wData['sort_number'],
                 'is_external' => $wData['is_external'],
                 'location'    => $wData['location'] ?? null,
+                'spacers'     => $wData['spacers'] ?? null,
             ])->save();
 
             $keptRowIds = collect($wData['rows'] ?? [])->pluck('id')->filter()->values()->all();
@@ -125,6 +132,7 @@ class WarehouseController extends Controller
                 'rows.columns.slots.items',
                 'rows.columns.slots.items.item' => fn ($m) => $m->morphWith([
                     \App\Models\GoodsInArticle::class => ['article.articleName.subType'],
+                    \App\Models\OrderProduct::class   => ['shiftItem'],
                 ]),
             ])
             ->orderBy('sort_number')
