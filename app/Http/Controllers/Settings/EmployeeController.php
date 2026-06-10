@@ -24,6 +24,8 @@ class EmployeeController extends Controller
             'name'                => 'required|string|max:255',
             'employee_position_id'=> 'required|integer|exists:employee_positions,id',
             'user_id'             => 'nullable|integer|exists:users,id',
+            'user_email'          => 'nullable|email|unique:users,email',
+            'user_password'       => 'nullable|string|min:8|required_with:user_email',
         ]);
 
         $employee = Employee::create([
@@ -31,6 +33,17 @@ class EmployeeController extends Controller
             'shift_position_id'=> $validated['employee_position_id'],
             'user_id'          => $validated['user_id'] ?? null,
         ]);
+
+        if (!empty($validated['user_email'])) {
+            $user = \App\Models\User::create([
+                'name'      => $validated['name'],
+                'email'     => $validated['user_email'],
+                'password'  => $validated['user_password'],
+                'is_active' => true,
+            ]);
+            $employee->update(['user_id' => $user->id]);
+            $employee->setRelation('user', $user);
+        }
 
         return response()->json(['data' => new EmployeeResource($employee->load('position'))], 201);
     }
