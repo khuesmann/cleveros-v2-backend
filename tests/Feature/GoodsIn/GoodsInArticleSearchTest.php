@@ -96,7 +96,9 @@ class GoodsInArticleSearchTest extends TestCase
         $this->asManager()->getJson('/api/goods-in/article-search?q=ART-042')
             ->assertStatus(200)
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.article_number', 'ART-042');
+            ->assertJsonPath('data.0.article_number', 'ART-042')
+            ->assertJsonPath('data.0.supplier_name', 'Supplier A')
+            ->assertJsonPath('data.0.delivery_date', '2026-05-01 00:00:00');
     }
 
     public function test_returns_empty_when_no_match(): void
