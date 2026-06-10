@@ -80,7 +80,9 @@ class EmployeeController extends Controller
                     'password' => $validated['user_password'] ?? null,
                 ], fn ($v) => $v !== null));
             } else {
-                $validated['user_password'] ?? abort(422, 'Password required when creating a login account.');
+                if (empty($validated['user_password'])) {
+                    abort(422, 'Password required when creating a login account.');
+                }
                 $user = \App\Models\User::create([
                     'name'      => $validated['name'],
                     'email'     => $validated['user_email'],
