@@ -168,4 +168,76 @@ class EmployeeTest extends TestCase
         $this->asManager()->deleteJson("/api/settings/employees/{$employeeId}")
             ->assertStatus(204);
     }
+
+    public function test_employee_list_includes_user_email(): void
+    {
+        $this->tenant->run(function () {
+            $position = EmployeePosition::create(['name' => 'Worker', 'hourly_rate' => 1200]);
+            $user     = User::factory()->create(['email' => 'alice@example.com']);
+            Employee::create(['name' => 'Alice', 'shift_position_id' => $position->id, 'user_id' => $user->id]);
+        });
+
+        $this->asManager()->getJson('/api/settings/employees')
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.user_email', 'alice@example.com');
+    }
+
+    public function test_creating_employee_with_user_email_creates_linked_user(): void
+    {
+        $positionId = null;
+        $this->tenant->run(function () use (&$positionId) {
+            $positionId = EmployeePosition::create(['name' => 'Worker', 'hourly_rate' => 1200])->id;
+        });
+
+        $this->asManager()->postJson('/api/settings/employees', [
+            'name'                => 'Bob',
+            'employee_position_id'=> $positionId,
+            'user_email'          => 'bob@example.com',
+            'user_password'       => 'secret123',
+        ])->assertStatus(201)
+          ->assertJsonPath('data.user_email', 'bob@example.com');
+
+        $this->tenant->run(function () {
+            $this->assertDatabaseHas('users', ['email' => 'bob@example.com']);
+        });
+    }
+
+    public function test_creating_employee_with_email_but_no_password_fails(): void
+    {
+        $positionId = null;
+        $this->tenant->run(function () use (&$positionId) {
+            $positionId = EmployeePosition::create(['name' => 'Worker', 'hourly_rate' => 1200])->id;
+        });
+
+        $this->asManager()->postJson('/api/settings/employees', [
+            'name'                => 'Bob',
+            'employee_position_id'=> $positionId,
+            'user_email'          => 'bob@example.com',
+        ])->assertStatus(422)
+          ->assertJsonValidationErrors(['user_password']);
+    }
+
+    public function test_updating_employee_can_reset_password(): void
+    {
+        $employeeId = null;
+        $positionId = null;
+        $this->tenant->run(function () use (&$employeeId, &$positionId) {
+            $position   = EmployeePosition::create(['name' => 'Worker', 'hourly_rate' => 1200]);
+            $positionId = $position->id;
+            $user       = User::factory()->create(['email' => 'carol@example.com']);
+            $employeeId = Employee::create([
+                'name'             => 'Carol',
+                'shift_position_id'=> $position->id,
+                'user_id'          => $user->id,
+            ])->id;
+        });
+
+        $this->asManager()->putJson("/api/settings/employees/{$employeeId}", [
+            'name'                => 'Carol',
+            'employee_position_id'=> $positionId,
+            'user_email'          => 'carol@example.com',
+            'user_password'       => 'newpassword123',
+        ])->assertStatus(200)
+          ->assertJsonPath('data.user_email', 'carol@example.com');
+    }
 }
