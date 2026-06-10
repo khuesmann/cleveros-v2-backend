@@ -14,4 +14,5 @@ Route::middleware(['tenancy'])->group(function () {
     Route::group([], base_path('routes/shifts.php'));
     Route::group([], base_path('routes/evaluation.php'));
     Route::group([], base_path('routes/dashboard.php'));
+    Route::group([], base_path('routes/warehouse.php'));
 });
