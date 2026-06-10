@@ -24,7 +24,6 @@ class EmployeeController extends Controller
         $validated = $request->validate([
             'name'                => 'required|string|max:255',
             'employee_position_id'=> 'required|integer|exists:employee_positions,id',
-            'user_id'             => 'nullable|integer|exists:users,id',
             'user_email'          => 'nullable|email|unique:users,email',
             'user_password'       => 'nullable|string|min:8|required_with:user_email',
         ]);
@@ -32,7 +31,7 @@ class EmployeeController extends Controller
         $employee = Employee::create([
             'name'             => $validated['name'],
             'shift_position_id'=> $validated['employee_position_id'],
-            'user_id'          => $validated['user_id'] ?? null,
+            'user_id'          => null,
         ]);
 
         if (!empty($validated['user_email'])) {
@@ -46,7 +45,7 @@ class EmployeeController extends Controller
             $employee->setRelation('user', $user);
         }
 
-        return response()->json(['data' => new EmployeeResource($employee->load('position'))], 201);
+        return response()->json(['data' => new EmployeeResource($employee->load('position', 'user'))], 201);
     }
 
     public function show(Employee $employee): JsonResponse
@@ -59,7 +58,6 @@ class EmployeeController extends Controller
         $validated = $request->validate([
             'name'                => 'required|string|max:255',
             'employee_position_id'=> 'required|integer|exists:employee_positions,id',
-            'user_id'             => 'nullable|integer|exists:users,id',
             'user_email'          => [
                 'nullable', 'email',
                 Rule::unique('users', 'email')->ignore($employee->user_id),
@@ -70,7 +68,7 @@ class EmployeeController extends Controller
         $employee->update([
             'name'             => $validated['name'],
             'shift_position_id'=> $validated['employee_position_id'],
-            'user_id'          => $validated['user_id'] ?? $employee->user_id,
+            'user_id'          => $employee->user_id,
         ]);
 
         if (!empty($validated['user_email'])) {
@@ -78,7 +76,7 @@ class EmployeeController extends Controller
                 $employee->user->update(array_filter([
                     'email'    => $validated['user_email'],
                     'password' => $validated['user_password'] ?? null,
-                ], fn ($v) => $v !== null));
+                ], fn ($v) => $v !== null && $v !== ''));
             } else {
                 if (empty($validated['user_password'])) {
                     abort(422, 'Password required when creating a login account.');
