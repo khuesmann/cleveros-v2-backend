@@ -8,6 +8,7 @@ use App\Models\Employee;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -59,15 +60,39 @@ class EmployeeController extends Controller
             'name'                => 'required|string|max:255',
             'employee_position_id'=> 'required|integer|exists:employee_positions,id',
             'user_id'             => 'nullable|integer|exists:users,id',
+            'user_email'          => [
+                'nullable', 'email',
+                Rule::unique('users', 'email')->ignore($employee->user_id),
+            ],
+            'user_password'       => 'nullable|string|min:8',
         ]);
 
         $employee->update([
             'name'             => $validated['name'],
             'shift_position_id'=> $validated['employee_position_id'],
-            'user_id'          => $validated['user_id'] ?? null,
+            'user_id'          => $validated['user_id'] ?? $employee->user_id,
         ]);
 
-        return response()->json(['data' => new EmployeeResource($employee->load('position'))]);
+        if (!empty($validated['user_email'])) {
+            if ($employee->user_id) {
+                $employee->user->update(array_filter([
+                    'email'    => $validated['user_email'],
+                    'password' => $validated['user_password'] ?? null,
+                ], fn ($v) => $v !== null));
+            } else {
+                $validated['user_password'] ?? abort(422, 'Password required when creating a login account.');
+                $user = \App\Models\User::create([
+                    'name'      => $validated['name'],
+                    'email'     => $validated['user_email'],
+                    'password'  => $validated['user_password'],
+                    'is_active' => true,
+                ]);
+                $employee->update(['user_id' => $user->id]);
+                $employee->setRelation('user', $user);
+            }
+        }
+
+        return response()->json(['data' => new EmployeeResource($employee->load('position', 'user'))]);
     }
 
     public function destroy(Employee $employee): JsonResponse
