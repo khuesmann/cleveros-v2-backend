@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\GoodsIn\GoodsInArticleSearchController;
 use App\Http\Controllers\GoodsIn\GoodsInController;
 use App\Http\Controllers\GoodsIn\GoodsInArticleTraceController;
 use App\Http\Controllers\GoodsIn\GoodsInBestellungController;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'role:manager,admin,pro'])->prefix('goods-in')->group(function () {
     Route::get('/',                    [GoodsInController::class, 'index']);
     Route::post('/',                   [GoodsInController::class, 'store']);
+    Route::get('/article-search',        [GoodsInArticleSearchController::class, 'index']);
     Route::get('/{goodsIn}',           [GoodsInController::class, 'show']);
     Route::patch('/{goodsIn}',         [GoodsInController::class, 'update']);
     Route::delete('/{goodsIn}',        [GoodsInController::class, 'destroy']);
