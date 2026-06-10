@@ -14,7 +14,7 @@ class EmployeeController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return EmployeeResource::collection(
-            Employee::with('position')->paginate(min((int) request()->query('per_page', 25), 2000))
+            Employee::with('position', 'user')->paginate(min((int) request()->query('per_page', 25), 2000))
         );
     }
 
@@ -37,7 +37,7 @@ class EmployeeController extends Controller
 
     public function show(Employee $employee): JsonResponse
     {
-        return response()->json(['data' => new EmployeeResource($employee->load('position'))]);
+        return response()->json(['data' => new EmployeeResource($employee->load('position', 'user'))]);
     }
 
     public function update(Request $request, Employee $employee): JsonResponse

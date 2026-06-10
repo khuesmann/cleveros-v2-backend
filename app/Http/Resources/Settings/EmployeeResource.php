@@ -13,6 +13,7 @@ class EmployeeResource extends JsonResource
             'name'                => $this->name,
             'employee_position_id'=> $this->shift_position_id,
             'user_id'             => $this->user_id,
+            'user_email'          => $this->whenLoaded('user', fn () => $this->user->email),
             'position'            => EmployeePositionResource::make($this->whenLoaded('position')),
         ];
     }
