@@ -209,7 +209,7 @@ class OrderTest extends TestCase
                 'planned_quantity_units' => 100,
                 'current_order_state'    => 2,
             ]);
-            $shiftType  = \App\Models\ShiftType::first();
+            $shiftType  = \App\Models\ShiftType::where('code', 'early')->first();
             $shiftState = \App\Models\ShiftState::where('code', 'production')->first();
             \App\Models\ShiftItem::create([
                 'order_id'               => $order1->id,
@@ -246,6 +246,16 @@ class OrderTest extends TestCase
                 'confirmed'              => false,
                 'completion_date'        => now()->addDays(5)->toDateString(),
                 'planned_quantity_units' => 20,
+                'current_order_state'    => 1,
+            ]);
+
+            // Order 5: completion_date outside range — must be excluded
+            Order::create([
+                'order_number'           => 'ORD-N-005',
+                'product_id'             => $product->id,
+                'confirmed'              => true,
+                'completion_date'        => now()->addDays(60)->toDateString(),
+                'planned_quantity_units' => 25,
                 'current_order_state'    => 1,
             ]);
 

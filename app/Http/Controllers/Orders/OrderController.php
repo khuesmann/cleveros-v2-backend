@@ -95,7 +95,7 @@ class OrderController extends Controller
 
         $orders = Order::query()
             ->where('confirmed', true)
-            ->where('current_order_state', '<', 3)
+            ->where('current_order_state', '<', 3) // states: 1 = Planned, 2 = In Production; exclude 3 = Completed
             ->whereBetween('completion_date', [$validated['from'], $validated['to']])
             ->with(['shiftItems', 'product.recipe.recipeArticles.articleName'])
             ->get();
@@ -155,7 +155,7 @@ class OrderController extends Controller
             foreach ($stockRows as $nameId => $items) {
                 if ($needs->has($nameId)) {
                     $entry             = $needs->get($nameId);
-                    $entry['in_stock'] = $items->sum(fn ($wi) => (float) $wi->amount);
+                    $entry['in_stock'] = $items->sum(fn ($wi) => max(0.0, (float) $wi->amount - (float) $wi->reserved - (float) $wi->blocked));
                     $needs->put($nameId, $entry);
                 }
             }
